@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>JLPT練習クイズ</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#f2f7fb; --card:#ffffff; --ink:#17324a; --sub:#5b7488;
+    --blue:#1479c9; --blue-dark:#0d5fa3; --sky:#e3f1fb;
+    --green:#1d9e6c; --green-bg:#e2f6ec; --red:#d64545; --red-bg:#fdecec;
+    --amber:#e8930c; --amber-bg:#fff3df; --line:#d8e6f0;
+    --radius:18px;
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+    line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button{ font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .wrap{ max-width:640px; margin:0 auto; padding:20px 16px 40px; }
+  .screen{ display:none; }
+  .screen.active{ display:block; }
+
+  /* ホーム */
+  .lead{ font-size:1.05rem; color:var(--sub); margin:2px 0 18px; }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; margin-bottom:16px;
+  }
+  .card h2{ font-size:1rem; margin:0 0 12px; }
+  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; text-align:center; }
+  .stat{ background:var(--sky); border-radius:14px; padding:14px 4px 10px; }
+  .stat .num{ font-size:1.7rem; font-weight:800; line-height:1.2; color:var(--blue-dark); }
+  .stat .unit{ font-size:.8rem; font-weight:700; color:var(--blue-dark); }
+  .stat .label{ font-size:.8rem; color:var(--sub); margin-top:2px; }
+  .total-points{ margin:12px 2px 0; font-size:.9rem; color:var(--sub); }
+  .total-points strong{ color:var(--ink); }
+
+  .langs{ display:flex; flex-wrap:wrap; gap:8px; }
+  .lang-btn{
+    min-height:48px; padding:10px 16px; border-radius:999px;
+    border:2px solid var(--line); background:#fff; color:var(--ink);
+    font-size:1rem; font-weight:600;
+  }
+  .lang-btn[aria-pressed="true"]{ border-color:var(--blue); background:var(--sky); color:var(--blue-dark); }
+  .lang-note{ font-size:.85rem; color:var(--sub); margin:10px 2px 0; }
+
+  .levels{ display:grid; gap:12px; }
+  .level-btn{
+    display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+    min-height:76px; padding:14px 18px; border-radius:var(--radius);
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+  }
+  .level-btn:active{ background:var(--sky); }
+  .level-badge{
+    flex:0 0 auto; width:58px; height:58px; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.35rem; font-weight:800; color:#fff;
+  }
+  .lv-N5{ background:#2ea36b; } .lv-N4{ background:#1f9bb3; }
+  .lv-N3{ background:#1479c9; } .lv-N2{ background:#6a5acd; } .lv-N1{ background:#c94f7c; }
+  .level-main{ flex:1 1 auto; min-width:0; }
+  .level-desc{ display:block; font-size:.95rem; }
+  .level-best{ display:block; font-size:.82rem; color:var(--sub); margin-top:2px; }
+  .level-arrow{ flex:0 0 auto; color:var(--sub); font-size:1.3rem; }
+
+  /* レベル説明 */
+  .back-btn{
+    min-height:44px; padding:8px 14px 8px 10px; margin-bottom:14px;
+    border:none; background:none; color:var(--blue-dark);
+    font-size:1rem; font-weight:700;
+  }
+  .intro-badge{
+    width:84px; height:84px; border-radius:22px; margin:6px auto 14px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:2rem; font-weight:800; color:#fff;
+  }
+  .intro-card{ text-align:center; }
+  .intro-desc{ font-size:1.15rem; font-weight:700; margin:0 0 8px; }
+  .intro-meta{ color:var(--sub); font-size:.95rem; margin:0 0 4px; }
+  .intro-best{ color:var(--sub); font-size:.95rem; margin:0; }
+  .primary-btn{
+    display:block; width:100%; min-height:60px; margin-top:18px;
+    border:none; border-radius:16px; background:var(--blue); color:#fff;
+    font-size:1.15rem; font-weight:800; padding:14px;
+  }
+  .primary-btn:active{ background:var(--blue-dark); }
+  .primary-btn[hidden]{ display:none; }
+  .secondary-btn{
+    display:block; width:100%; min-height:56px; margin-top:12px;
+    border:2px solid var(--line); border-radius:16px; background:#fff; color:var(--ink);
+    font-size:1.05rem; font-weight:700; padding:12px;
+  }
+  .secondary-btn:active{ background:var(--sky); }
+
+  /* クイズ */
+  .quiz-head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .quiz-level{
+    flex:0 0 auto; padding:4px 14px; border-radius:999px; color:#fff;
+    font-weight:800; font-size:1rem;
+  }
+  .quiz-count{ font-weight:700; }
+  .streak{
+    margin-left:auto; font-size:.9rem; font-weight:700; color:var(--amber);
+    background:var(--amber-bg); border-radius:999px; padding:4px 12px;
+    visibility:hidden;
+  }
+  .streak.show{ visibility:visible; }
+  .progress{ height:10px; background:var(--line); border-radius:999px; overflow:hidden; margin-bottom:18px; }
+  .progress-bar{ height:100%; width:0; background:var(--blue); border-radius:999px; transition:width .35s ease; }
+  .cat-chip{
+    display:inline-block; font-size:.85rem; font-weight:700; color:var(--blue-dark);
+    background:var(--sky); border-radius:999px; padding:3px 14px; margin-bottom:12px;
+  }
+  .question{ font-size:1.3rem; font-weight:700; line-height:1.7; margin:0 0 20px; overflow-wrap:anywhere; }
+  .options{ display:grid; gap:12px; }
+  .option-btn{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    min-height:64px; padding:14px 16px; border-radius:16px;
+    border:2px solid var(--line); background:#fff; color:var(--ink);
+    font-size:1.1rem; line-height:1.5;
+  }
+  .option-btn .mark{
+    flex:0 0 auto; width:34px; height:34px; border-radius:50%;
+    border:2px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-size:.95rem; font-weight:800; color:var(--sub);
+  }
+  .option-btn:not(:disabled):active{ border-color:var(--blue); background:var(--sky); }
+  .option-btn:disabled{ cursor:default; opacity:1; }
+  .option-btn.correct{ border-color:var(--green); background:var(--green-bg); font-weight:700; }
+  .option-btn.correct .mark{ border-color:var(--green); background:var(--green); color:#fff; }
+  .option-btn.wrong{ border-color:var(--red); background:var(--red-bg); }
+  .option-btn.wrong .mark{ border-color:var(--red); background:var(--red); color:#fff; }
+  .option-btn.dim{ opacity:.55; }
+
+  .feedback{ display:none; margin-top:18px; border-radius:var(--radius); padding:16px 18px; }
+  .feedback.show{ display:block; }
+  .feedback.ok{ background:var(--green-bg); border:1px solid #b6e6cd; }
+  .feedback.ng{ background:var(--red-bg); border:1px solid #f5c6c6; }
+  .feedback .verdict{ font-size:1.2rem; font-weight:800; margin:0 0 6px; }
+  .feedback.ok .verdict{ color:var(--green); }
+  .feedback.ng .verdict{ color:var(--red); }
+  .feedback .point{ font-size:.9rem; font-weight:700; color:var(--amber); margin-left:8px; }
+  .feedback .exp-label{ font-size:.82rem; font-weight:700; color:var(--sub); margin:0 0 2px; }
+  .feedback .exp{ margin:0; font-size:1.02rem; overflow-wrap:anywhere; }
+  .feedback .exp-sub{ margin:8px 0 0; font-size:.95rem; color:var(--sub); overflow-wrap:anywhere; }
+
+  /* 結果 */
+  .result-score{ text-align:center; padding:26px 18px 20px; }
+  .result-score .big{ font-size:3rem; font-weight:800; line-height:1.15; color:var(--blue-dark); }
+  .result-score .big .of{ font-size:1.3rem; color:var(--sub); font-weight:700; }
+  .result-msg{ font-size:1.1rem; font-weight:700; margin:6px 0 0; }
+  .result-meta{ color:var(--sub); font-size:.95rem; margin:8px 0 0; }
+  .review-item{ border-top:1px solid var(--line); padding:16px 0 4px; }
+  .review-item:first-of-type{ border-top:none; padding-top:4px; }
+  .review-q{ font-weight:700; font-size:1.05rem; margin:0 0 8px; overflow-wrap:anywhere; }
+  .review-q .cat-chip{ margin:0 8px 0 0; vertical-align:2px; }
+  .review-line{ margin:0 0 4px; font-size:.98rem; overflow-wrap:anywhere; }
+  .review-line .tag{ font-weight:700; }
+  .tag-ng{ color:var(--red); } .tag-ok{ color:var(--green); }
+  .review-exp{ margin:6px 0 10px; color:var(--sub); font-size:.95rem; overflow-wrap:anywhere; }
+  .all-correct{ text-align:center; font-size:1.05rem; font-weight:700; color:var(--green); margin:4px 0; }
+
+  @media (prefers-reduced-motion: reduce){
+    .progress-bar{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ホーム -->
+  <section id="screen-home" class="screen active" aria-label="ホーム">
+    <p class="lead">レベルを選んで、10問のクイズに挑戦しましょう。<br>正解すると1ポイント貯まります。</p>
+
+    <div class="card">
+      <h2 id="month-title">今月の学習まとめ</h2>
+      <div class="stats">
+        <div class="stat">
+          <div><span class="num" id="stat-solved">0</span><span class="unit"> 問</span></div>
+          <div class="label">解いた問題</div>
+        </div>
+        <div class="stat">
+          <div><span class="num" id="stat-rate">−</span><span class="unit" id="stat-rate-unit"></span></div>
+          <div class="label">正答率</div>
+        </div>
+        <div class="stat">
+          <div><span class="num" id="stat-points">0</span><span class="unit"> pt</span></div>
+          <div class="label">ポイント</div>
+        </div>
+      </div>
+      <p class="total-points">これまでの合計ポイント：<strong id="stat-total-points">0 pt</strong></p>
+    </div>
+
+    <div class="card">
+      <h2>母国語（解説の言葉）</h2>
+      <div class="langs" id="lang-list" role="group" aria-label="母国語選択"></div>
+      <p class="lang-note" id="lang-note"></p>
+    </div>
+
+    <div class="card">
+      <h2>レベルを選ぶ</h2>
+      <div class="levels" id="level-list"></div>
+    </div>
+  </section>
+
+  <!-- レベル説明 -->
+  <section id="screen-intro" class="screen" aria-label="レベル説明">
+    <button type="button" class="back-btn" id="intro-back">← ホームへ戻る</button>
+    <div class="card intro-card">
+      <div class="intro-badge" id="intro-badge">N5</div>
+      <p class="intro-desc" id="intro-desc"></p>
+      <p class="intro-meta">10問・4択（ことば／ぶんぽう／かいわ）</p>
+      <p class="intro-meta">問題と選択肢は日本語です。解説は選んだ母国語で表示します。</p>
+      <p class="intro-best" id="intro-best"></p>
+      <button type="button" class="primary-btn" id="intro-start">クイズを始める</button>
+    </div>
+  </section>
+
+  <!-- クイズ -->
+  <section id="screen-quiz" class="screen" aria-label="クイズ">
+    <div class="quiz-head">
+      <span class="quiz-level" id="quiz-level">N5</span>
+      <span class="quiz-count" id="quiz-count">1 / 10</span>
+      <span class="streak" id="quiz-streak"></span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="進捗" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="quiz-progress">
+      <div class="progress-bar" id="quiz-progress-bar"></div>
+    </div>
+    <span class="cat-chip" id="quiz-cat">ことば</span>
+    <p class="question" id="quiz-question"></p>
+    <div class="options" id="quiz-options"></div>
+    <div class="feedback" id="quiz-feedback" aria-live="polite">
+      <p class="verdict"><span id="feedback-verdict"></span><span class="point" id="feedback-point"></span></p>
+      <p class="exp-label">解説</p>
+      <p class="exp" id="feedback-exp"></p>
+      <p class="exp-sub" id="feedback-exp-sub"></p>
+    </div>
+    <button type="button" class="primary-btn" id="quiz-next" hidden>次の問題へ</button>
+  </section>
+
+  <!-- 結果 -->
+  <section id="screen-result" class="screen" aria-label="結果">
+    <div class="card result-score">
+      <div class="big"><span id="result-score-num">0</span><span class="of"> / 10 問正解</span></div>
+      <p class="result-msg" id="result-msg"></p>
+      <p class="result-meta" id="result-meta"></p>
+    </div>
+    <div class="card">
+      <h2>間違えた問題の復習</h2>
+      <div id="review-list"></div>
+    </div>
+    <button type="button" class="primary-btn" id="result-retry">もう一度挑戦する</button>
+    <button type="button" class="secondary-btn" id="result-home">ホームへ戻る</button>
+  </section>
+
+</main>
+
+<script>
+"use strict";
+
+/* ---------- データ（自作問題） ----------
+   c: カテゴリ / q: 問題 / o: 選択肢 / a: 正解の番号(0〜3)
+   e: 解説 [日本語, ベトナム語, 中国語, 英語]（ミャンマー語は準備中） */
+var LEVELS = [
+  { id:"N5", desc:"基本的な日本語をある程度理解することができる" },
+  { id:"N4", desc:"基本的な日本語を理解することができる" },
+  { id:"N3", desc:"日常的な場面で使われる日本語をある程度理解することができる" },
+  { id:"N2", desc:"日常的な場面に加え、より幅広い場面で使われる日本語をある程度理解することができる" },
+  { id:"N1", desc:"幅広い場面で使われる日本語を理解することができる" }
+];
+
+var LANGS = [
+  { id:"ja", label:"日本語" },
+  { id:"vi", label:"Tiếng Việt" },
+  { id:"my", label:"မြန်မာ" },
+  { id:"zh", label:"中文" },
+  { id:"en", label:"English" }
+];
+var EXP_INDEX = { ja:0, vi:1, zh:2, en:3 };
+
+var QUESTIONS = {
+N5: [
+ { c:"ことば", q:"「あした」は いつですか。", o:["きょうの まえの 日","きょうの つぎの 日","きょう","らいしゅう"], a:1,
+   e:["「あした」は、きょうの次の日です。","“Ashita” là ngày tiếp theo sau hôm nay.","“あした”指今天的下一天。","“Ashita” means the day after today."] },
+ { c:"ことば", q:"つめたい みずを のみたいです。「つめたい」の はんたいは どれですか。", o:["あつい","たかい","おおきい","はやい"], a:0,
+   e:["つめたいの反対は「あつい」です。","Trái nghĩa của “tsumetai” (lạnh) là “atsui” (nóng).","“つめたい”（凉）的反义词是“あつい”（热）。","The opposite of “tsumetai” (cold) is “atsui” (hot)."] },
+ { c:"ことば", q:"びょうきの 人を みる 人は だれですか。", o:["がくせい","うんてんしゅ","いしゃ","てんいん"], a:2,
+   e:["病気の人をみる人は「いしゃ」です。","Người khám và chữa bệnh là “isha” (bác sĩ).","给病人看病的人是“いしゃ”（医生）。","A person who treats sick people is an “isha” (doctor)."] },
+ { c:"ことば", q:"ほんを ___ かいました。", o:["いちまい","いっさつ","いっぽん","ひとり"], a:1,
+   e:["本を数えるときは「いっさつ」を使います。","Khi đếm sách, ta dùng “issatsu”.","数书时用“いっさつ”。","“Issatsu” is the counter used for books."] },
+ { c:"ぶんぽう", q:"わたし ___ がくせいです。", o:["は","を","へ","で"], a:0,
+   e:["「わたしは学生です」と「は」を使います。","Ta dùng “wa” trong “Watashi wa gakusei desu” (Tôi là học sinh).","“わたしは学生です”中使用助词“は”。","Use “wa” in “Watashi wa gakusei desu” (I am a student)."] },
+ { c:"ぶんぽう", q:"きのう ともだち ___ えいがを みました。", o:["に","から","と","まで"], a:2,
+   e:["一緒にした人は「ともだちと」と言います。","Người cùng làm việc gì được nói bằng “tomodachi to” (với bạn).","和谁一起做某事时，用“ともだちと”（和朋友）。","Use “to” for the person you did something with: “tomodachi to” (with a friend)."] },
+ { c:"ぶんぽう", q:"この へやは あまり ___ ありません。", o:["ひろい","ひろさ","ひろくて","ひろく"], a:3,
+   e:["「あまり〜ありません」の形なので「ひろく」が正解です。","Mẫu “amari ~ arimasen” cần dạng “hiroku”.","“あまり〜ありません”句型中应使用“ひろく”。","The pattern “amari ~ arimasen” requires the form “hiroku.”"] },
+ { c:"かいわ", q:"あさ、しょくばで 人に あいました。なんと 言いますか。", o:["こんばんは","おやすみなさい","さようなら","おはようございます"], a:3,
+   e:["朝のあいさつは「おはようございます」です。","Lời chào buổi sáng là “Ohayō gozaimasu”.","早上的问候是“おはようございます”。","“Ohayō gozaimasu” is the morning greeting."] },
+ { c:"かいわ", q:"「すみません、トイレは どこですか。」「___ です。」", o:["きのう","たかい","あちら","だれ"], a:2,
+   e:["場所を指すときは「あちらです」と言います。","Khi chỉ một nơi, ta nói “Achira desu” (Ở đằng kia).","指某个地点时说“あちらです”（在那边）。","“Achira desu” means “It is over there.”"] },
+ { c:"かいわ", q:"しごとが おわりました。「おつかれさまでした。」「___。」", o:["いただきます","おつかれさまでした","いってきます","ごちそうさまでした"], a:1,
+   e:["仕事の終わりには、お互いに「おつかれさまでした」と言います。","Khi kết thúc công việc, mọi người nói với nhau “Otsukaresama deshita”.","工作结束时，大家互说“おつかれさまでした”（辛苦了）。","At the end of work, people say “Otsukaresama deshita” to each other."] }
+],
+N4: [
+ { c:"ことば", q:"急に雨が降り出した。「急に」の意味はどれですか。", o:["ゆっくり","必ず","突然に","時々"], a:2,
+   e:["「急に」は突然にという意味です。","“Kyū ni” có nghĩa là đột nhiên.","“急に”表示突然。","“Kyū ni” means suddenly."] },
+ { c:"ことば", q:"彼は仕事が速くて、ミスも少ない。とても ___ だ。", o:["丁寧","正確","親切","便利"], a:1,
+   e:["ミスが少なく正確な仕事を表す言葉は「正確」です。","“Seikaku” diễn tả công việc chính xác, ít sai sót.","“正確”表示工作准确、很少出错。","“Seikaku” describes accurate work with few mistakes."] },
+ { c:"ことば", q:"病院で薬をもらう場所はどこですか。", o:["郵便局","図書館","交番","薬局"], a:3,
+   e:["薬をもらう場所は「薬局」です。","Nơi nhận thuốc là “yakkyoku” (nhà thuốc).","取药的地方是“薬局”（药房）。","A place where you receive medicine is a “yakkyoku” (pharmacy)."] },
+ { c:"ことば", q:"「連絡する」と同じ意味に近いのはどれですか。", o:["調べる","知らせる","比べる","集める"], a:1,
+   e:["「連絡する」は、相手に知らせることです。","“Renraku suru” nghĩa là thông báo cho người khác.","“連絡する”是通知对方的意思。","“Renraku suru” means to let someone know."] },
+ { c:"ぶんぽう", q:"雨が降る ___、傘を持っていきます。", o:["のに","ても","ので","ながら"], a:2,
+   e:["理由を言うときは「ので」を使います。","Ta dùng “node” để nêu lý do.","说明理由时使用“ので”。","Use “node” to give a reason."] },
+ { c:"ぶんぽう", q:"この薬は食事の前に ___ ください。", o:["飲む","飲んだ","飲み","飲んで"], a:3,
+   e:["「〜てください」の前は、て形の「飲んで」です。","Trước “~te kudasai” là thể te “nonde”.","“〜てください”前面要用て形“飲んで”。","Before “~te kudasai,” use the te-form “nonde.”"] },
+ { c:"ぶんぽう", q:"日本へ来てから、もう3年 ___ なります。", o:["に","を","で","が"], a:0,
+   e:["「3年になります」と「に」を使います。","Ta nói “san-nen ni narimasu” với trợ từ “ni”.","“3年になります”中使用助词“に”。","Use “ni” in “san-nen ni narimasu” (it has been three years)."] },
+ { c:"かいわ", q:"利用者「少し寒いです。」職員「___」", o:["いただきます","毛布をお持ちします","ご自由にどうぞ","お先に失礼します"], a:1,
+   e:["寒いと言われたら「毛布をお持ちします」が自然な返事です。","Khi ai đó nói lạnh, câu trả lời tự nhiên là “Tôi sẽ mang chăn đến”.","对方说冷时，回答“我去拿毛毯”是自然的。","If someone says they are cold, offering to bring a blanket is a natural reply."] },
+ { c:"かいわ", q:"「明日、会議は何時からですか。」「10時からです。」「分かりました。___」", o:["いただきます","おやすみなさい","いらっしゃいませ","ありがとうございます"], a:3,
+   e:["教えてもらった後は「ありがとうございます」と言います。","Sau khi được cho biết thông tin, ta nói cảm ơn.","得到告知后应说“ありがとうございます”（谢谢）。","After being told something, say “Arigatō gozaimasu” (thank you)."] },
+ { c:"かいわ", q:"電話で「田中さんはいますか。」「すみません、今、席を ___ おります。」", o:["外して","開けて","閉めて","止めて"], a:0,
+   e:["「席を外しております」は、今その場にいないという意味です。","“Seki o hazushite orimasu” nghĩa là người đó hiện không có mặt.","“席を外しております”表示此人现在不在座位上。","“Seki o hazushite orimasu” means the person is away from their desk."] }
+],
+N3: [
+ { c:"ことば", q:"新しい環境に ___、仕事が楽しくなった。", o:["迷って","壊れて","遅れて","慣れて"], a:3,
+   e:["新しい環境に「慣れる」と、生活や仕事がしやすくなります。","Khi “nareru” (quen) với môi trường mới, cuộc sống và công việc trở nên dễ dàng hơn.","习惯新环境后，生活和工作会变得更容易。","When you get used to a new environment, life and work become easier."] },
+ { c:"ことば", q:"会議の資料を事前に ___ しておいてください。", o:["準備","案内","説明","相談"], a:0,
+   e:["資料を前もって用意することは「準備」です。","Chuẩn bị tài liệu trước là “junbi”.","提前准备资料叫“準備”。","Preparing materials in advance is “junbi” (preparation)."] },
+ { c:"ことば", q:"「不足している」の反対に近いのはどれですか。", o:["余っている","足りない","減っている","集まっている"], a:0,
+   e:["「不足」の反対は、必要な量より多い「余っている」です。","Trái nghĩa của thiếu là “amatte iru” (dư thừa).","“不足”的反义是数量多于需要的“余っている”（有剩余）。","The opposite of lacking is “amatte iru,” having more than needed."] },
+ { c:"ことば", q:"介護の仕事では、利用者の気持ちを ___ ことが大切だ。", o:["無視する","理解する","比べる","隠す"], a:1,
+   e:["介護では利用者の気持ちを「理解する」ことが大切です。","Trong chăm sóc, điều quan trọng là hiểu cảm xúc của người sử dụng dịch vụ.","护理工作中，理解服务对象的心情很重要。","In care work, understanding the feelings of the person receiving care is important."] },
+ { c:"ぶんぽう", q:"忙しくて、昼ご飯を食べる時間が ___。", o:["ある","いる","なかった","する"], a:2,
+   e:["時間が「なかった」と過去形にします。","Ta dùng dạng quá khứ “nakatta” để nói đã không có thời gian.","表示当时没有时间，要用过去式“なかった”。","Use the past form “nakatta” to say there was no time."] },
+ { c:"ぶんぽう", q:"雨が降りそうだから、傘を持って行った ___ いい。", o:["ことに","ように","ために","ほうが"], a:3,
+   e:["助言するときは「〜たほうがいい」を使います。","Khi khuyên ai đó, ta dùng mẫu “~ta hō ga ii”.","给建议时使用“〜たほうがいい”（最好……）。","Use “~ta hō ga ii” when giving advice."] },
+ { c:"ぶんぽう", q:"彼は日本語が上手な ___、英語も話せる。", o:["ために","ように","だけでなく","ばかりに"], a:2,
+   e:["「だけでなく」は、ほかのことも加えるときに使います。","“Dake de naku” dùng để bổ sung thêm một điều khác.","“だけでなく”用于补充另一件事，表示“不仅……”。","“Dake de naku” adds another point, meaning “not only.”"] },
+ { c:"かいわ", q:"上司「この書類、今日中に確認してもらえる？」部下「はい、___ 確認します。」", o:["すぐに","たまに","やっと","決して"], a:0,
+   e:["すぐに確認すると答えるのが自然です。","Trả lời rằng sẽ kiểm tra ngay là tự nhiên.","回答“马上确认”最自然。","Saying you will check it right away is the natural reply."] },
+ { c:"かいわ", q:"利用者の家族「いつもありがとうございます。」職員「___」", o:["いただきます","こちらこそありがとうございます","失礼いたします","お待たせしました"], a:1,
+   e:["感謝されたときは「こちらこそ」と返すと丁寧です。","Khi được cảm ơn, đáp lại “kochira koso” là lịch sự.","受到感谢时，回答“こちらこそ”（我才应该感谢您）很礼貌。","Replying “kochira koso” when thanked is polite."] },
+ { c:"かいわ", q:"「すみません、もう一度説明していただけますか。」「はい、___」", o:["ごちそうさまです","いってらっしゃい","もちろんです","おやすみなさい"], a:2,
+   e:["お願いを受けるときは「もちろんです」と言います。","Khi đồng ý với một yêu cầu, ta nói “Mochiron desu” (Tất nhiên rồi).","接受请求时说“もちろんです”（当然可以）。","“Mochiron desu” means “Of course” when accepting a request."] }
+],
+N2: [
+ { c:"ことば", q:"彼は仕事の効率を上げるために、手順を見直した。「見直す」の意味はどれですか。", o:["見ない","覚える","再検討する","数える"], a:2,
+   e:["「見直す」は、もう一度検討することです。","“Minaosu” nghĩa là xem xét lại.","“見直す”是重新审视、再検討的意思。","“Minaosu” means to review or reconsider something."] },
+ { c:"ことば", q:"高齢者の転倒を ___ ため、廊下に手すりを付けた。", o:["防ぐ","増やす","比べる","伝える"], a:0,
+   e:["転倒が起きないようにすることは「防ぐ」です。","Ngăn không để ngã xảy ra là “fusegu” (phòng ngừa).","防止跌倒发生是“防ぐ”。","Preventing falls from happening is “fusegu.”"] },
+ { c:"ことば", q:"「大幅に増加した」と同じ意味に近いのはどれですか。", o:["少し減った","同じだった","急に止まった","大きく増えた"], a:3,
+   e:["「大幅に増加」は、大きく増えたという意味です。","“Ōhaba ni zōka” nghĩa là tăng lên đáng kể.","“大幅に増加”表示大幅增加。","“Ōhaba ni zōka” means increased substantially."] },
+ { c:"ことば", q:"契約の内容をよく確認してから、___ してください。", o:["案内","署名","相談","予約"], a:1,
+   e:["契約書に名前を書くことは「署名」です。","Viết tên lên hợp đồng là “shomei” (ký tên).","在合同上写名字是“署名”（签名）。","Writing your name on a contract is “shomei” (signing)."] },
+ { c:"ぶんぽう", q:"雨が降る ___、試合は中止になるだろう。", o:["わけ","はず","場合","ところ"], a:2,
+   e:["「雨が降る場合」は、雨が降ったときのことを表します。","“Ame ga furu baai” chỉ trường hợp trời mưa.","“雨が降る場合”表示下雨的情况。","“Ame ga furu baai” means “in the event that it rains.”"] },
+ { c:"ぶんぽう", q:"彼は忙しい ___、毎日日本語を勉強している。", o:["ために","ように","ばかりに","にもかかわらず"], a:3,
+   e:["「にもかかわらず」は、反対のことが起きるときに使います。","“Ni mo kakawarazu” dùng khi điều ngược lại xảy ra, nghĩa là mặc dù.","“にもかかわらず”表示“尽管……却……”。","“Ni mo kakawarazu” means “despite” or “nevertheless.”"] },
+ { c:"ぶんぽう", q:"この問題は簡単なようで、___ 難しい。", o:["決して","意外に","たまに","必ず"], a:1,
+   e:["簡単そうでも実際は難しいことを「意外に難しい」と言います。","Điều trông có vẻ dễ nhưng thực tế khó được gọi là “igai ni muzukashii”.","看似简单但实际上很难，叫“意外に難しい”（意外地难）。","Something that looks easy but is actually hard is “igai ni muzukashii.”"] },
+ { c:"かいわ", q:"上司「明日の会議の資料、準備できていますか。」職員「はい、___ 準備しておきました。」", o:["たまに","決して","やっと","事前に"], a:3,
+   e:["会議の前に用意することは「事前に準備する」と言います。","Chuẩn bị trước cuộc họp là “jizen ni junbi suru”.","会议前准备叫“事前に準備する”（事先准备）。","Preparing before a meeting is “jizen ni junbi suru.”"] },
+ { c:"かいわ", q:"家族「母の様子はどうですか。」職員「今日は食事をしっかり召し上がり、___ お過ごしでした。」", o:["穏やかに","急に","勝手に","無理に"], a:0,
+   e:["落ち着いた様子を「穏やかに過ごす」と言います。","Trạng thái bình tĩnh được diễn tả là “odayaka ni sugosu”.","平静安稳的状态叫“穏やかに過ごす”。","Spending time calmly is “odayaka ni sugosu.”"] },
+ { c:"かいわ", q:"「ご不明な点があれば、___ お声がけください。」", o:["決して","遠慮なく","やっと","たまに"], a:1,
+   e:["気軽に声をかけてほしいときは「遠慮なく」と言います。","Khi muốn ai đó cứ thoải mái hỏi, ta nói “enryo naku”.","希望对方不要客气地询问时，说“遠慮なく”。","“Enryo naku” means “please do not hesitate.”"] }
+],
+N1: [
+ { c:"ことば", q:"彼の説明は曖昧で、結論が分かりにくかった。「曖昧」の意味に近いのはどれですか。", o:["詳しい","短い","はっきりしない","正確だ"], a:2,
+   e:["「曖昧」は、はっきりしないという意味です。","“Aimai” nghĩa là không rõ ràng.","“曖昧”表示不明确、含糊。","“Aimai” means vague or unclear."] },
+ { c:"ことば", q:"新しい制度の導入に際し、現場の負担を ___ 必要がある。", o:["拡大する","軽減する","隠蔽する","放置する"], a:1,
+   e:["負担を少なくすることは「軽減する」です。","Làm giảm gánh nặng là “keigen suru”.","减轻负担是“軽減する”。","Reducing a burden is “keigen suru.”"] },
+ { c:"ことば", q:"彼は周囲の反対を押し切って計画を実行した。「押し切る」の意味はどれですか。", o:["途中でやめる","相談して決める","延期する","反対を無視して進める"], a:3,
+   e:["「押し切る」は、反対があっても進めることです。","“Oshikiru” nghĩa là vẫn tiến hành dù có phản đối.","“押し切る”表示不顾反对、强行推进。","“Oshikiru” means to push ahead despite opposition."] },
+ { c:"ことば", q:"介護現場では、利用者の尊厳を ___ 支援が求められる。", o:["軽視した","否定した","尊重した","制限した"], a:2,
+   e:["尊厳を大切にすることは「尊重する」です。","Coi trọng phẩm giá là “sonchō suru” (tôn trọng).","重视尊严是“尊重する”（尊重）。","Valuing dignity is “sonchō suru” (to respect)."] },
+ { c:"ぶんぽう", q:"彼は責任者である ___、最後まで対応すべきだ。", o:["ために","以上","ばかりに","ように"], a:1,
+   e:["「である以上」は、その立場だから当然すべきだという意味です。","“De aru ijō” nghĩa là vì ở vị trí đó nên đương nhiên phải làm.","“である以上”表示既然处于该立场，就理应去做。","“De aru ijō” means “given that one is in that position.”"] },
+ { c:"ぶんぽう", q:"努力した ___、必ず成功するとは限らない。", o:["ために","ように","ばかりに","からといって"], a:3,
+   e:["「からといって」は、それだけでは結論にならないときに使います。","“Kara to itte” dùng khi một lý do đơn thuần không đủ để kết luận.","“からといって”表示仅凭这一点并不能得出结论。","“Kara to itte” means “just because,” indicating that alone is not enough."] },
+ { c:"ぶんぽう", q:"この薬は、医師の指示なしに服用しては ___。", o:["ならない","かまわない","ほしい","みせる"], a:0,
+   e:["「してはならない」は、禁止を表す表現です。","“Shite wa naranai” là cách diễn đạt sự cấm đoán.","“してはならない”表示禁止。","“Shite wa naranai” expresses prohibition."] },
+ { c:"かいわ", q:"「本日はお忙しいところ、ありがとうございます。」「___」", o:["いただきます","お先に失礼します","ご自由にどうぞ","こちらこそ、お越しいただきありがとうございます"], a:3,
+   e:["来てもらったことへの感謝を返す丁寧な言い方です。","Đây là cách nói lịch sự để đáp lại lời cảm ơn vì đã đến.","这是礼貌地回应对方到访感谢的说法。","This is a polite way to return thanks for someone coming."] },
+ { c:"かいわ", q:"家族「今後の方針について相談したいのですが。」職員「承知しました。___ お話を伺います。」", o:["勝手に","詳しく","たまに","無理に"], a:1,
+   e:["相談を受けるときは「詳しくお話を伺います」が丁寧です。","Khi tiếp nhận tư vấn, nói “Tôi sẽ lắng nghe chi tiết” là lịch sự.","接受咨询时说“我会详细听您说”很礼貌。","“I will listen in detail” is a polite reply when accepting a consultation."] },
+ { c:"かいわ", q:"「ご迷惑をおかけして申し訳ございません。」「___、お気になさらないでください。」", o:["いえいえ","ぜひ","必ず","やっと"], a:0,
+   e:["謝られたときは「いえいえ」と返すと、相手を安心させられます。","Khi được xin lỗi, đáp “ieie” sẽ giúp đối phương yên tâm.","对方道歉时回答“いえいえ”（没关系）可以让对方安心。","Replying “ieie” to an apology reassures the other person."] }
+]
+};
+
+/* ---------- 保存（localStorage） ---------- */
+var STORAGE_KEY = "jlpt-quiz-v1";
+var state = loadState();
+
+function defaultState(){
+  return { lang:"ja", totalPoints:0, months:{}, best:{} };
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    var parsed = JSON.parse(raw);
+    var s = defaultState();
+    if(parsed && typeof parsed === "object"){
+      if(typeof parsed.lang === "string") s.lang = parsed.lang;
+      if(typeof parsed.totalPoints === "number") s.totalPoints = parsed.totalPoints;
+      if(parsed.months && typeof parsed.months === "object") s.months = parsed.months;
+      if(parsed.best && typeof parsed.best === "object") s.best = parsed.best;
+    }
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function monthKey(d){
+  var m = d.getMonth() + 1;
+  return d.getFullYear() + "-" + (m < 10 ? "0" + m : m);
+}
+function currentMonth(){
+  var key = monthKey(new Date());
+  if(!state.months[key]) state.months[key] = { solved:0, correct:0, points:0 };
+  return state.months[key];
+}
+
+/* ---------- 画面遷移 ---------- */
+function showScreen(id){
+  var screens = document.querySelectorAll(".screen");
+  for(var i=0;i<screens.length;i++) screens[i].classList.remove("active");
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+function el(id){ return document.getElementById(id); }
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  var now = new Date();
+  el("month-title").textContent = (now.getMonth()+1) + "月の学習まとめ";
+  var m = currentMonth();
+  el("stat-solved").textContent = m.solved;
+  if(m.solved > 0){
+    el("stat-rate").textContent = Math.round(m.correct / m.solved * 100);
+    el("stat-rate-unit").textContent = " %";
+  }else{
+    el("stat-rate").textContent = "−";
+    el("stat-rate-unit").textContent = "";
+  }
+  el("stat-points").textContent = m.points;
+  el("stat-total-points").textContent = state.totalPoints + " pt";
+  renderLangs();
+  renderLevels();
+}
+function renderLangs(){
+  var box = el("lang-list");
+  box.innerHTML = "";
+  LANGS.forEach(function(lang){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lang-btn";
+    btn.textContent = lang.label;
+    btn.setAttribute("aria-pressed", state.lang === lang.id ? "true" : "false");
+    btn.addEventListener("click", function(){
+      state.lang = lang.id;
+      saveState();
+      renderLangs();
+    });
+    box.appendChild(btn);
+  });
+  el("lang-note").textContent = state.lang === "my"
+    ? "ミャンマー語の解説は準備中です。今は日本語の解説を表示します。"
+    : "解説は選んだ言葉で表示します。問題と選択肢は日本語です。";
+}
+function renderLevels(){
+  var box = el("level-list");
+  box.innerHTML = "";
+  LEVELS.forEach(function(level){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "level-btn";
+    var best = state.best[level.id];
+    btn.innerHTML =
+      '<span class="level-badge lv-' + level.id + '">' + level.id + '</span>' +
+      '<span class="level-main"><span class="level-desc"></span>' +
+      '<span class="level-best">' + (typeof best === "number" ? "ベストスコア：" + best + " / 10" : "まだ挑戦していません") + '</span></span>' +
+      '<span class="level-arrow" aria-hidden="true">›</span>';
+    btn.querySelector(".level-desc").textContent = level.desc;
+    btn.addEventListener("click", function(){ openIntro(level.id); });
+    box.appendChild(btn);
+  });
+}
+
+/* ---------- レベル説明 ---------- */
+var currentLevel = null;
+function levelInfo(id){
+  for(var i=0;i<LEVELS.length;i++) if(LEVELS[i].id === id) return LEVELS[i];
+  return LEVELS[0];
+}
+function openIntro(levelId){
+  currentLevel = levelId;
+  var badge = el("intro-badge");
+  badge.textContent = levelId;
+  badge.className = "intro-badge lv-" + levelId;
+  el("intro-desc").textContent = levelId + "：" + levelInfo(levelId).desc;
+  var best = state.best[levelId];
+  el("intro-best").textContent = typeof best === "number"
+    ? "ベストスコア：" + best + " / 10"
+    : "ベストスコア：まだありません";
+  showScreen("screen-intro");
+}
+
+/* ---------- クイズ ---------- */
+var quiz = null;
+function startQuiz(){
+  quiz = {
+    level: currentLevel,
+    index: 0,
+    score: 0,
+    streak: 0,
+    answers: [] /* {q, chosen, correct} */
+  };
+  var badge = el("quiz-level");
+  badge.textContent = currentLevel;
+  badge.className = "quiz-level lv-" + currentLevel;
+  showScreen("screen-quiz");
+  renderQuestion();
+}
+function explanationFor(q){
+  if(state.lang === "my"){
+    return { main:"မြန်မာဘာသာ ရှင်းလင်းချက် ပြင်ဆင်နေဆဲပါ။（ミャンマー語の解説は準備中です）", sub:q.e[0] };
+  }
+  return { main:q.e[EXP_INDEX[state.lang]], sub:"" };
+}
+function renderQuestion(){
+  var questions = QUESTIONS[quiz.level];
+  var q = questions[quiz.index];
+  el("quiz-count").textContent = (quiz.index + 1) + " / " + questions.length;
+  updateStreak();
+  el("quiz-progress").setAttribute("aria-valuenow", quiz.index);
+  el("quiz-progress-bar").style.width = (quiz.index / questions.length * 100) + "%";
+  el("quiz-cat").textContent = q.c;
+  el("quiz-question").textContent = q.q;
+
+  var box = el("quiz-options");
+  box.innerHTML = "";
+  q.o.forEach(function(option, i){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-btn";
+    btn.innerHTML = '<span class="mark">' + (i+1) + '</span><span class="opt-text"></span>';
+    btn.querySelector(".opt-text").textContent = option;
+    btn.addEventListener("click", function(){ answer(i); });
+    box.appendChild(btn);
+  });
+
+  el("quiz-feedback").className = "feedback";
+  el("quiz-next").hidden = true;
+}
+function updateStreak(){
+  var s = el("quiz-streak");
+  if(quiz.streak >= 2){
+    s.textContent = "連続正解 " + quiz.streak;
+    s.classList.add("show");
+  }else{
+    s.textContent = "";
+    s.classList.remove("show");
+  }
+}
+function answer(chosen){
+  var questions = QUESTIONS[quiz.level];
+  var q = questions[quiz.index];
+  var isCorrect = chosen === q.a;
+  quiz.answers.push({ q:q, chosen:chosen, correct:isCorrect });
+
+  var m = currentMonth();
+  m.solved += 1;
+  if(isCorrect){
+    quiz.score += 1;
+    quiz.streak += 1;
+    m.correct += 1;
+    m.points += 1;
+    state.totalPoints += 1;
+  }else{
+    quiz.streak = 0;
+  }
+  saveState();
+
+  var buttons = el("quiz-options").children;
+  for(var i=0;i<buttons.length;i++){
+    buttons[i].disabled = true;
+    if(i === q.a){
+      buttons[i].classList.add("correct");
+      buttons[i].querySelector(".mark").textContent = "○";
+    }else if(i === chosen){
+      buttons[i].classList.add("wrong");
+      buttons[i].querySelector(".mark").textContent = "×";
+    }else{
+      buttons[i].classList.add("dim");
+    }
+  }
+  updateStreak();
+  el("quiz-progress").setAttribute("aria-valuenow", quiz.index + 1);
+  el("quiz-progress-bar").style.width = ((quiz.index + 1) / questions.length * 100) + "%";
+
+  var fb = el("quiz-feedback");
+  fb.className = "feedback show " + (isCorrect ? "ok" : "ng");
+  el("feedback-verdict").textContent = isCorrect ? "正解です！" : "不正解です";
+  el("feedback-point").textContent = isCorrect ? "+1ポイント" : "";
+  var exp = explanationFor(q);
+  el("feedback-exp").textContent = exp.main;
+  el("feedback-exp-sub").textContent = exp.sub;
+
+  var next = el("quiz-next");
+  next.textContent = quiz.index + 1 >= questions.length ? "結果を見る" : "次の問題へ";
+  next.hidden = false;
+  next.focus();
+}
+
+/* ---------- 結果 ---------- */
+function showResult(){
+  var total = QUESTIONS[quiz.level].length;
+  var prevBest = state.best[quiz.level];
+  var isNewBest = typeof prevBest !== "number" || quiz.score > prevBest;
+  if(isNewBest){
+    state.best[quiz.level] = quiz.score;
+    saveState();
+  }
+  el("result-score-num").textContent = quiz.score;
+  el("result-msg").textContent =
+    quiz.score === total ? "全問正解です。すばらしい！" :
+    quiz.score >= 8 ? "よくできました！" :
+    quiz.score >= 5 ? "その調子です。復習して次に進みましょう。" :
+    "復習して、もう一度挑戦しましょう。";
+  el("result-meta").textContent =
+    quiz.level + "　獲得ポイント：" + quiz.score + " pt　ベストスコア：" +
+    state.best[quiz.level] + " / " + total + (isNewBest && typeof prevBest === "number" ? "（ベスト更新！）" : "");
+
+  var box = el("review-list");
+  box.innerHTML = "";
+  var wrong = quiz.answers.filter(function(a){ return !a.correct; });
+  if(wrong.length === 0){
+    var p = document.createElement("p");
+    p.className = "all-correct";
+    p.textContent = "間違えた問題はありません。";
+    box.appendChild(p);
+  }else{
+    wrong.forEach(function(a){
+      var item = document.createElement("div");
+      item.className = "review-item";
+      var exp = explanationFor(a.q);
+      item.innerHTML =
+        '<p class="review-q"><span class="cat-chip"></span><span class="rq-text"></span></p>' +
+        '<p class="review-line"><span class="tag tag-ng">あなたの答え：</span><span class="ra-chosen"></span></p>' +
+        '<p class="review-line"><span class="tag tag-ok">正解：</span><span class="ra-correct"></span></p>' +
+        '<p class="review-exp"></p>';
+      item.querySelector(".cat-chip").textContent = a.q.c;
+      item.querySelector(".rq-text").textContent = a.q.q;
+      item.querySelector(".ra-chosen").textContent = a.q.o[a.chosen];
+      item.querySelector(".ra-correct").textContent = a.q.o[a.q.a];
+      item.querySelector(".review-exp").textContent =
+        exp.sub ? exp.main + " " + exp.sub : exp.main;
+      box.appendChild(item);
+    });
+  }
+  showScreen("screen-result");
+}
+
+/* ---------- イベント ---------- */
+el("intro-back").addEventListener("click", function(){ renderHome(); showScreen("screen-home"); });
+el("intro-start").addEventListener("click", startQuiz);
+el("quiz-next").addEventListener("click", function(){
+  if(quiz.index + 1 >= QUESTIONS[quiz.level].length){
+    showResult();
+  }else{
+    quiz.index += 1;
+    renderQuestion();
+    window.scrollTo(0,0);
+  }
+});
+el("result-retry").addEventListener("click", startQuiz);
+el("result-home").addEventListener("click", function(){ renderHome(); showScreen("screen-home"); });
+
+renderHome();
+</script>
+</body>
+</html>
