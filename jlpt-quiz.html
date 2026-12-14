@@ -211,7 +211,7 @@
 
   <!-- ホーム -->
   <section id="screen-home" class="screen active" aria-label="ホーム">
-    <p class="lead">レベルを選んで、10問のクイズに挑戦しましょう。<br>正解すると1ポイント貯まります。</p>
+    <p class="lead">レベルを選んでください。10問のクイズです。<br>正解すると1ポイントもらえます。</p>
 
     <div class="card">
       <h2 id="month-title">今月の学習まとめ</h2>
@@ -300,7 +300,7 @@
       <h2>間違えた問題の復習</h2>
       <div id="review-list"></div>
     </div>
-    <button type="button" class="primary-btn" id="result-retry">もう一度挑戦する</button>
+    <button type="button" class="primary-btn" id="result-retry">もう一度やる</button>
     <button type="button" class="secondary-btn" id="result-home">ホームへ戻る</button>
   </section>
 
@@ -313,11 +313,11 @@
    c: カテゴリ / q: 問題 / o: 選択肢 / a: 正解の番号(0〜3)
    e: 解説 [日本語, ベトナム語, 中国語, 英語]（ミャンマー語は準備中） */
 var LEVELS = [
-  { id:"N5", desc:"基本的な日本語をある程度理解することができる" },
-  { id:"N4", desc:"基本的な日本語を理解することができる" },
-  { id:"N3", desc:"日常的な場面で使われる日本語をある程度理解することができる" },
-  { id:"N2", desc:"日常的な場面に加え、より幅広い場面で使われる日本語をある程度理解することができる" },
-  { id:"N1", desc:"幅広い場面で使われる日本語を理解することができる" }
+  { id:"N5", desc:"かんたんな日本語がわかります。あいさつや買い物の言葉がわかります。" },
+  { id:"N4", desc:"かんたんな日本語がよくわかります。毎日の生活の話がわかります。" },
+  { id:"N3", desc:"毎日の生活で使う日本語がわかります。仕事や学校の話も少しわかります。" },
+  { id:"N2", desc:"毎日の生活だけでなく、いろいろな場面の日本語がわかります。新聞やニュースも読めます。" },
+  { id:"N1", desc:"いろいろな場面の難しい日本語がわかります。新聞や本も読めます。" }
 ];
 
 var LANGS = [
@@ -638,7 +638,7 @@ function renderLevels(){
     btn.innerHTML =
       '<span class="level-badge lv-' + level.id + '">' + level.id + '</span>' +
       '<span class="level-main"><span class="level-desc"></span>' +
-      '<span class="level-best">' + (typeof best === "number" ? "ベストスコア：" + best + " / 10" : "まだ挑戦していません") + '</span></span>' +
+      '<span class="level-best">' + (typeof best === "number" ? "ベストスコア：" + best + " / 10" : "まだやっていません") + '</span></span>' +
       '<span class="level-arrow" aria-hidden="true">›</span>';
     btn.querySelector(".level-desc").textContent = level.desc;
     btn.addEventListener("click", function(){ openIntro(level.id); });
