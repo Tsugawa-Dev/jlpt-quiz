@@ -73,6 +73,12 @@
   .level-desc{ display:block; font-size:.95rem; }
   .level-best{ display:block; font-size:.82rem; color:var(--sub); margin-top:2px; }
   .level-arrow{ flex:0 0 auto; color:var(--sub); font-size:1.3rem; }
+  .cat-icon{
+    flex:0 0 auto; width:58px; height:58px; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.9rem; background:var(--sky);
+  }
+  .cat-name{ display:block; font-size:1.1rem; font-weight:800; }
 
   /* レベル説明 */
   .back-btn{
@@ -300,8 +306,8 @@
     <div id="panel-lesson" hidden>
       <div class="card">
         <h2>レッスン（読んで勉強する）</h2>
-        <p class="lang-note" style="margin:0 0 12px">日本の自転車のルールです。レベルを選んでください。</p>
-        <div class="levels" id="lesson-list"></div>
+        <p class="lang-note" style="margin:0 0 12px">勉強したいものを選んでください。</p>
+        <div class="levels" id="lesson-category-list"></div>
       </div>
     </div>
   </section>
@@ -369,9 +375,19 @@
   </section>
 
 
+  <!-- レッスンのカテゴリ詳細 -->
+  <section id="screen-lesson-category" class="screen" aria-label="レッスンのカテゴリ">
+    <button type="button" class="back-btn" id="lesson-category-back">← カテゴリ一覧へ戻る</button>
+    <div class="card">
+      <h2 id="lesson-category-title" style="font-size:1.25rem;margin-top:0"></h2>
+      <p class="lang-note" style="margin:0 0 12px">レベルを選んでください。読むだけです。ポイントは増えません。</p>
+      <div class="levels" id="lesson-list"></div>
+    </div>
+  </section>
+
   <!-- レッスン -->
   <section id="screen-lesson" class="screen" aria-label="レッスン">
-    <button type="button" class="back-btn" id="lesson-back">← ホームへ戻る</button>
+    <button type="button" class="back-btn" id="lesson-back">← レッスン一覧へ戻る</button>
     <div class="card">
       <div class="intro-badge" id="lesson-badge">N5</div>
       <h2 id="lesson-title" style="text-align:center;font-size:1.25rem"></h2>
@@ -800,6 +816,12 @@ var LESSONS = {
   ]
  }
 };
+/* レッスンのカテゴリ。今後カテゴリを増やすときは、この一覧に足す。
+   lessons はレベル（N5〜N1）ごとのレッスン。 */
+var LESSON_CATEGORIES = [
+  { id:"bicycle", icon:"🚲", name:"自転車のルール",
+    desc:"日本の自転車のルールです", lessons:LESSONS }
+];
 var LESSON_LANG_INDEX = { ja:0, vi:1, my:2, zh:3, en:4, ne:5, mn:6 };
 
 /* ---------- 保存（localStorage） ---------- */
@@ -881,7 +903,9 @@ function restoreFromState(state){
     return;
   }
   navDepth = 1;
-  if(id === "screen-lesson" && currentLessonLevel){
+  if(id === "screen-lesson-category" && currentLessonCategory){
+    showScreen(id);
+  }else if(id === "screen-lesson" && currentLessonLevel){
     showScreen(id);
   }else if(id === "screen-intro" && currentLevel){
     showScreen(id);
@@ -911,7 +935,7 @@ function setTab(name){
   el("panel-lesson").hidden = name !== "lesson";
   el("home-lead").innerHTML = name === "jlpt"
     ? "レベルを選んでください。14問のクイズです。<br>正解すると1ポイントもらえます。"
-    : "レッスンは読んで勉強します。<br>レベルを選んでください。";
+    : "レッスンは読んで勉強します。<br>勉強したいものを選んでください。";
 }
 
 /* ---------- ホーム ---------- */
@@ -1314,13 +1338,48 @@ function showResult(){
 }
 
 
-/* ---------- レッスン ---------- */
+/* ---------- レッスン（カテゴリ形式） ---------- */
 var currentLessonLevel = null;
+var currentLessonCategory = null;
+function findLessonCategory(catId){
+  for(var i=0;i<LESSON_CATEGORIES.length;i++){
+    if(LESSON_CATEGORIES[i].id === catId) return LESSON_CATEGORIES[i];
+  }
+  return null;
+}
+/* レッスンタブのトップ：カテゴリ一覧 */
 function renderLessons(){
+  var box = el("lesson-category-list");
+  box.innerHTML = "";
+  LESSON_CATEGORIES.forEach(function(cat){
+    var count = Object.keys(cat.lessons).length;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "level-btn";
+    btn.innerHTML =
+      '<span class="cat-icon" aria-hidden="true"></span>' +
+      '<span class="level-main"><span class="cat-name"></span>' +
+      '<span class="level-best"></span></span>' +
+      '<span class="level-arrow" aria-hidden="true">›</span>';
+    btn.querySelector(".cat-icon").textContent = cat.icon || "📖";
+    btn.querySelector(".cat-name").textContent = cat.name;
+    btn.querySelector(".level-best").textContent =
+      (cat.desc ? cat.desc + "。" : "") + "レッスン" + count + "つ";
+    btn.addEventListener("click", function(){ openLessonCategory(cat.id); });
+    box.appendChild(btn);
+  });
+}
+/* カテゴリ詳細：そのカテゴリのレッスン一覧（N5〜N1） */
+function openLessonCategory(catId){
+  var cat = findLessonCategory(catId);
+  if(!cat) return;
+  currentLessonCategory = cat.id;
+  el("lesson-category-title").textContent = (cat.icon ? cat.icon + " " : "") + cat.name;
   var box = el("lesson-list");
   box.innerHTML = "";
   LEVELS.forEach(function(level){
-    var lesson = LESSONS[level.id];
+    var lesson = cat.lessons[level.id];
+    if(!lesson) return;
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "level-btn lb-" + level.id;
@@ -1329,14 +1388,30 @@ function renderLessons(){
       '<span class="level-main"><span class="level-desc"></span>' +
       '<span class="level-best">読むだけです。ポイントは増えません</span></span>' +
       '<span class="level-arrow" aria-hidden="true">›</span>';
-    btn.querySelector(".level-desc").textContent = lesson ? lesson.title : "";
+    btn.querySelector(".level-desc").textContent = lesson.title;
     btn.addEventListener("click", function(){ openLesson(level.id); });
     box.appendChild(btn);
   });
+  navEnter("screen-lesson-category");
+}
+/* レッスン本文からカテゴリ詳細へ戻る */
+function backToLessonCategory(){
+  if(currentLessonCategory && findLessonCategory(currentLessonCategory)){
+    openLessonCategory(currentLessonCategory);
+  }else{
+    goLessonList();
+  }
+}
+/* カテゴリ詳細からカテゴリ一覧（レッスンタブのトップ）へ戻る */
+function goLessonList(){
+  goHome();
+  setTab("lesson");
 }
 function openLesson(levelId){
-  var lesson = LESSONS[levelId];
+  var cat = findLessonCategory(currentLessonCategory) || LESSON_CATEGORIES[0];
+  var lesson = cat ? cat.lessons[levelId] : null;
   if(!lesson) return;
+  currentLessonCategory = cat.id;
   currentLessonLevel = levelId;
   applyLevelColor(levelId);
   var badge = el("lesson-badge");
@@ -1370,8 +1445,9 @@ function openLesson(levelId){
 el("intro-back").addEventListener("click", goHome);
 el("quiz-back").addEventListener("click", goHome);
 el("result-back").addEventListener("click", goHome);
-el("lesson-back").addEventListener("click", goHome);
+el("lesson-back").addEventListener("click", backToLessonCategory);
 el("lesson-home").addEventListener("click", goHome);
+el("lesson-category-back").addEventListener("click", goLessonList);
 el("tab-jlpt").addEventListener("click", function(){ setTab("jlpt"); });
 el("tab-lesson").addEventListener("click", function(){ setTab("lesson"); });
 el("intro-start").addEventListener("click", function(){ startQuiz("normal"); });
