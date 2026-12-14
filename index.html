@@ -214,34 +214,34 @@
     <p class="lead">レベルを選んでください。10問のクイズです。<br>正解すると1ポイントもらえます。</p>
 
     <div class="card">
-      <h2 id="month-title">今月の学習まとめ</h2>
+      <h2 id="month-title">今月の勉強</h2>
       <div class="stats">
         <div class="stat">
           <div><span class="num" id="stat-solved">0</span><span class="unit"> 問</span></div>
-          <div class="label">解いた問題</div>
+          <div class="label">やった問題</div>
         </div>
         <div class="stat">
           <div><span class="num" id="stat-rate">−</span><span class="unit" id="stat-rate-unit"></span></div>
-          <div class="label">正答率</div>
+          <div class="label">正解％</div>
         </div>
         <div class="stat">
           <div><span class="num" id="stat-points">0</span><span class="unit"> pt</span></div>
           <div class="label">ポイント</div>
         </div>
       </div>
-      <p class="total-points">これまでの合計ポイント：<strong id="stat-total-points">0 pt</strong></p>
+      <p class="total-points">今までのポイント：<strong id="stat-total-points">0 pt</strong></p>
       <div class="title-box">
-        <p class="title-now"><span class="medal" aria-hidden="true">🏅</span>称号：<span id="title-name"></span></p>
+        <p class="title-now"><span class="medal" aria-hidden="true">🏅</span>あなたのレベル：<span id="title-name"></span></p>
         <p class="title-next" id="title-next"></p>
-        <div class="title-progress" role="progressbar" aria-label="次の称号までの進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="title-progress">
+        <div class="title-progress" role="progressbar" aria-label="次のレベルまで" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="title-progress">
           <div class="title-progress-bar" id="title-progress-bar"></div>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <h2>母国語（解説の言葉）</h2>
-      <div class="langs" id="lang-list" role="group" aria-label="母国語選択"></div>
+      <h2>あなたの国の言葉</h2>
+      <div class="langs" id="lang-list" role="group" aria-label="言葉を選ぶ"></div>
       <p class="lang-note" id="lang-note"></p>
     </div>
 
@@ -257,8 +257,8 @@
     <div class="card intro-card">
       <div class="intro-badge" id="intro-badge">N5</div>
       <p class="intro-desc" id="intro-desc"></p>
-      <p class="intro-meta">10問・4択（ことば／ぶんぽう／かいわ）</p>
-      <p class="intro-meta">問題と選択肢は日本語です。解説は選んだ母国語で表示します。</p>
+      <p class="intro-meta">10問です。答えは4つから選びます（ことば／ぶんぽう／かいわ）</p>
+      <p class="intro-meta">問題は日本語です。答えの説明は、あなたの国の言葉で出ます。</p>
       <p class="intro-best" id="intro-best"></p>
       <button type="button" class="primary-btn" id="intro-start">クイズを始める</button>
     </div>
@@ -272,7 +272,7 @@
       <span class="quiz-count" id="quiz-count">1 / 10</span>
       <span class="streak" id="quiz-streak"></span>
     </div>
-    <div class="progress" role="progressbar" aria-label="進捗" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="quiz-progress">
+    <div class="progress" role="progressbar" aria-label="進み具合" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="quiz-progress">
       <div class="progress-bar" id="quiz-progress-bar"></div>
     </div>
     <span class="cat-chip" id="quiz-cat">ことば</span>
@@ -280,7 +280,7 @@
     <div class="options" id="quiz-options"></div>
     <div class="feedback" id="quiz-feedback" aria-live="polite">
       <p class="verdict"><span id="feedback-verdict"></span><span class="point" id="feedback-point"></span></p>
-      <p class="exp-label">解説</p>
+      <p class="exp-label">説明</p>
       <p class="exp" id="feedback-exp"></p>
       <p class="exp-sub" id="feedback-exp-sub"></p>
     </div>
@@ -297,7 +297,7 @@
       <p class="result-meta" id="result-meta"></p>
     </div>
     <div class="card">
-      <h2>間違えた問題の復習</h2>
+      <h2>間違えた問題をもう一度見る</h2>
       <div id="review-list"></div>
     </div>
     <button type="button" class="primary-btn" id="result-retry">もう一度やる</button>
@@ -368,13 +368,13 @@ function renderTitle(){
   if(t.next){
     var remain = t.next.points - state.totalPoints;
     el("title-next").textContent =
-      "次の称号「" + t.next.name + "」まで あと " + remain + " pt";
+      "次のレベル「" + t.next.name + "」まで あと " + remain + " pt";
     var span = t.next.points - t.now.points;
     var pct = span > 0 ? Math.round((state.totalPoints - t.now.points) / span * 100) : 100;
     el("title-progress-bar").style.width = pct + "%";
     el("title-progress").setAttribute("aria-valuenow", pct);
   }else{
-    el("title-next").textContent = "最高の称号です。すばらしい！";
+    el("title-next").textContent = "一番上のレベルです。すばらしい！";
     el("title-progress-bar").style.width = "100%";
     el("title-progress").setAttribute("aria-valuenow", 100);
   }
@@ -591,7 +591,7 @@ function el(id){ return document.getElementById(id); }
 /* ---------- ホーム ---------- */
 function renderHome(){
   var now = new Date();
-  el("month-title").textContent = (now.getMonth()+1) + "月の学習まとめ";
+  el("month-title").textContent = (now.getMonth()+1) + "月の勉強";
   var m = currentMonth();
   el("stat-solved").textContent = m.solved;
   if(m.solved > 0){
@@ -624,7 +624,7 @@ function renderLangs(){
     box.appendChild(btn);
   });
   el("lang-note").textContent = state.lang === "my"
-    ? "ミャンマー語の解説は準備中です。今は日本語の解説を表示します。"
+    ? "ミャンマー語の説明は、まだ準備中です。今は日本語の説明が出ます。"
     : "解説は選んだ言葉で表示します。問題と選択肢は日本語です。";
 }
 function renderLevels(){
@@ -638,7 +638,7 @@ function renderLevels(){
     btn.innerHTML =
       '<span class="level-badge lv-' + level.id + '">' + level.id + '</span>' +
       '<span class="level-main"><span class="level-desc"></span>' +
-      '<span class="level-best">' + (typeof best === "number" ? "ベストスコア：" + best + " / 10" : "まだやっていません") + '</span></span>' +
+      '<span class="level-best">' + (typeof best === "number" ? "一番よかった点：" + best + " / 10" : "まだやっていません") + '</span></span>' +
       '<span class="level-arrow" aria-hidden="true">›</span>';
     btn.querySelector(".level-desc").textContent = level.desc;
     btn.addEventListener("click", function(){ openIntro(level.id); });
@@ -661,8 +661,8 @@ function openIntro(levelId){
   el("intro-desc").textContent = levelId + "：" + levelInfo(levelId).desc;
   var best = state.best[levelId];
   el("intro-best").textContent = typeof best === "number"
-    ? "ベストスコア：" + best + " / 10"
-    : "ベストスコア：まだありません";
+    ? "一番よかった点：" + best + " / 10"
+     : "一番よかった点：まだありません";
   navEnter("screen-intro");
 }
 
@@ -717,7 +717,7 @@ function renderQuestion(){
 function updateStreak(){
   var s = el("quiz-streak");
   if(quiz.streak >= 2){
-    s.textContent = "連続正解 " + quiz.streak;
+    s.textContent = "つづけて正解 " + quiz.streak + "回";
     s.classList.add("show");
   }else{
     s.textContent = "";
@@ -763,7 +763,7 @@ function answer(chosen){
   if(isCorrect) launchConfetti();
   var fb = el("quiz-feedback");
   fb.className = "feedback show " + (isCorrect ? "ok" : "ng");
-  el("feedback-verdict").textContent = isCorrect ? "正解です！" : "不正解です";
+  el("feedback-verdict").textContent = isCorrect ? "正解です！" : "ちがいます";
   el("feedback-point").textContent = isCorrect ? "+1ポイント" : "";
   var exp = explanationFor(q);
   el("feedback-exp").textContent = exp.main;
@@ -845,14 +845,14 @@ function showResult(){
     quiz.score >= 5 ? "⭐" : "🌱";
   el("result-score-num").textContent = quiz.score;
   el("result-msg").textContent =
-    quiz.score === total ? "全問正解です。すばらしい！" :
+    quiz.score === total ? "全部正解です。すばらしい！" :
     quiz.score >= 8 ? "よくできました！" :
-    quiz.score >= 5 ? "その調子です。復習して次に進みましょう。" :
-    "復習して、もう一度挑戦しましょう。";
+    quiz.score >= 5 ? "いいですね。間違えた問題をもう一度見ましょう。" :
+    "間違えた問題を見て、もう一度やりましょう。";
   el("result-meta").textContent =
-    quiz.level + "　獲得ポイント：" + quiz.score + " pt　ベストスコア：" +
+    quiz.level + "　もらったポイント：" + quiz.score + " pt　一番よかった点：" +
     state.best[quiz.level] + " / " + total + (isNewBest && typeof prevBest === "number" ? "（ベスト更新！）" : "") +
-    "　称号：" + currentTitle(state.totalPoints).now.name;
+    "　あなたのレベル：" + currentTitle(state.totalPoints).now.name;
 
   var box = el("review-list");
   box.innerHTML = "";
@@ -860,7 +860,7 @@ function showResult(){
   if(wrong.length === 0){
     var p = document.createElement("p");
     p.className = "all-correct";
-    p.textContent = "間違えた問題はありません。";
+    p.textContent = "間違えた問題はありません。すばらしい！";
     box.appendChild(p);
   }else{
     wrong.forEach(function(a){
