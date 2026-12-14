@@ -440,6 +440,55 @@ function showScreen(id){
   document.getElementById(id).classList.add("active");
   window.scrollTo(0,0);
 }
+/* ブラウザの「戻る」と画面を連動させる。
+   ホームが履歴の土台で、ホーム以外へ進むときだけ履歴を1つ積む。
+   説明→クイズ→結果の移動は同じ履歴を書き換えるだけにする。
+   そのため、どの画面で「戻る」を押してもホームに戻り、
+   ホームで「戻る」を押すと通常どおり前のページへ戻る。 */
+var navDepth = 0; /* 0:ホーム（土台） 1:ホーム以外の画面 */
+function navEnter(id){
+  try{
+    if(navDepth === 0){
+      history.pushState({ screen:id }, "");
+      navDepth = 1;
+    }else{
+      history.replaceState({ screen:id }, "");
+    }
+  }catch(e){}
+  showScreen(id);
+}
+function goHome(){
+  if(navDepth === 1){
+    history.back(); /* popstateでホームを表示する */
+  }else{
+    renderHome();
+    showScreen("screen-home");
+  }
+}
+function restoreFromState(state){
+  var id = state && state.screen;
+  if(!id || id === "screen-home"){
+    navDepth = 0;
+    renderHome();
+    showScreen("screen-home");
+    return;
+  }
+  navDepth = 1;
+  if(id === "screen-intro" && currentLevel){
+    showScreen(id);
+  }else if((id === "screen-quiz" || id === "screen-result") && quiz){
+    showScreen(id);
+  }else{
+    /* 表示できるデータがない場合はホームに戻す（真っ白防止） */
+    try{ history.replaceState({ screen:"screen-home" }, ""); }catch(e){}
+    renderHome();
+    showScreen("screen-home");
+  }
+}
+window.addEventListener("popstate", function(e){ restoreFromState(e.state); });
+window.addEventListener("pageshow", function(e){
+  if(e.persisted) restoreFromState(history.state);
+});
 function el(id){ return document.getElementById(id); }
 
 /* ---------- ホーム ---------- */
@@ -515,7 +564,7 @@ function openIntro(levelId){
   el("intro-best").textContent = typeof best === "number"
     ? "ベストスコア：" + best + " / 10"
     : "ベストスコア：まだありません";
-  showScreen("screen-intro");
+  navEnter("screen-intro");
 }
 
 /* ---------- クイズ ---------- */
@@ -531,7 +580,7 @@ function startQuiz(){
   var badge = el("quiz-level");
   badge.textContent = currentLevel;
   badge.className = "quiz-level lv-" + currentLevel;
-  showScreen("screen-quiz");
+  navEnter("screen-quiz");
   renderQuestion();
 }
 function explanationFor(q){
@@ -671,11 +720,11 @@ function showResult(){
       box.appendChild(item);
     });
   }
-  showScreen("screen-result");
+  navEnter("screen-result");
 }
 
 /* ---------- イベント ---------- */
-el("intro-back").addEventListener("click", function(){ renderHome(); showScreen("screen-home"); });
+el("intro-back").addEventListener("click", goHome);
 el("intro-start").addEventListener("click", startQuiz);
 el("quiz-next").addEventListener("click", function(){
   if(quiz.index + 1 >= QUESTIONS[quiz.level].length){
@@ -687,9 +736,11 @@ el("quiz-next").addEventListener("click", function(){
   }
 });
 el("result-retry").addEventListener("click", startQuiz);
-el("result-home").addEventListener("click", function(){ renderHome(); showScreen("screen-home"); });
+el("result-home").addEventListener("click", goHome);
 
+try{ history.replaceState({ screen:"screen-home" }, ""); }catch(e){}
 renderHome();
+showScreen("screen-home");
 </script>
 </body>
 </html>
