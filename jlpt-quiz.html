@@ -76,10 +76,14 @@
 
   /* レベル説明 */
   .back-btn{
-    min-height:44px; padding:8px 14px 8px 10px; margin-bottom:14px;
-    border:none; background:none; color:var(--blue-dark);
-    font-size:1rem; font-weight:700;
+    display:inline-flex; align-items:center; gap:6px;
+    min-height:52px; padding:12px 22px 12px 16px; margin-bottom:16px;
+    border:2px solid var(--blue); border-radius:999px;
+    background:#fff; color:var(--blue-dark);
+    font-size:1.05rem; font-weight:800;
+    box-shadow:0 2px 6px rgba(13,95,163,.15);
   }
+  .back-btn:active{ background:var(--sky); }
   .intro-badge{
     width:84px; height:84px; border-radius:22px; margin:6px auto 14px;
     display:flex; align-items:center; justify-content:center;
@@ -262,6 +266,7 @@
 
   <!-- クイズ -->
   <section id="screen-quiz" class="screen" aria-label="クイズ">
+    <button type="button" class="back-btn" id="quiz-back">← ホームへ戻る</button>
     <div class="quiz-head">
       <span class="quiz-level" id="quiz-level">N5</span>
       <span class="quiz-count" id="quiz-count">1 / 10</span>
@@ -284,6 +289,7 @@
 
   <!-- 結果 -->
   <section id="screen-result" class="screen" aria-label="結果">
+    <button type="button" class="back-btn" id="result-back">← ホームへ戻る</button>
     <div class="card result-score">
       <p class="result-award" id="result-award" aria-hidden="true"></p>
       <div class="big"><span id="result-score-num">0</span><span class="of"> / 10 問正解</span></div>
@@ -547,12 +553,13 @@ function navEnter(id){
   showScreen(id);
 }
 function goHome(){
-  if(navDepth === 1){
-    history.back(); /* popstateでホームを表示する */
-  }else{
-    renderHome();
-    showScreen("screen-home");
-  }
+  /* 画面内の戻るボタンは履歴に頼らず、直接ホームを表示する。
+     履歴の現在位置もホームに書き換え、状態の食い違いを防ぐ。
+     クイズの途中でも、解いた分のポイント・統計は保存済みのまま残る。 */
+  navDepth = 0;
+  try{ history.replaceState({ screen:"screen-home" }, ""); }catch(e){}
+  renderHome();
+  showScreen("screen-home");
 }
 function restoreFromState(state){
   var id = state && state.screen;
@@ -569,6 +576,7 @@ function restoreFromState(state){
     showScreen(id);
   }else{
     /* 表示できるデータがない場合はホームに戻す（真っ白防止） */
+    navDepth = 0;
     try{ history.replaceState({ screen:"screen-home" }, ""); }catch(e){}
     renderHome();
     showScreen("screen-home");
@@ -878,6 +886,8 @@ function showResult(){
 
 /* ---------- イベント ---------- */
 el("intro-back").addEventListener("click", goHome);
+el("quiz-back").addEventListener("click", goHome);
+el("result-back").addEventListener("click", goHome);
 el("intro-start").addEventListener("click", startQuiz);
 el("quiz-next").addEventListener("click", function(){
   if(quiz.index + 1 >= QUESTIONS[quiz.level].length){
