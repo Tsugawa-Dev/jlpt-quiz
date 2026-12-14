@@ -197,6 +197,31 @@
   }
 
 
+  /* タブ切り替え */
+  .tabs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;
+    background:#e8f1f8; border:1px solid var(--line); border-radius:999px; padding:6px; }
+  .tab-btn{ min-height:54px; border:none; border-radius:999px; background:transparent;
+    color:var(--sub); font-size:1.1rem; font-weight:800; }
+  .tab-btn[aria-selected="true"]{ background:var(--blue); color:#fff;
+    box-shadow:0 2px 6px rgba(13,95,163,.25); }
+
+  /* 読解・聴解・模擬試験 */
+  .passage{ background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 18px; margin-bottom:16px; font-size:1.08rem; line-height:1.85;
+    overflow-wrap:anywhere; }
+  .listen-box{ margin-bottom:16px; }
+  .listen-btn{ display:block; width:100%; min-height:64px; border:none; border-radius:16px;
+    background:var(--accent); color:#fff; font-size:1.15rem; font-weight:800; padding:14px; }
+  .listen-btn:active{ filter:brightness(.88); }
+  .listen-note{ font-size:.88rem; color:var(--sub); margin:8px 2px 0; }
+  .timer{ margin-left:auto; font-size:1.05rem; font-weight:800; color:var(--blue-dark);
+    background:var(--sky); border-radius:999px; padding:4px 14px; }
+  .timer.warn{ color:#fff; background:var(--red); }
+  .feedback .script{ margin:10px 0 0; font-size:.98rem; line-height:1.75;
+    background:rgba(255,255,255,.65); border-radius:12px; padding:10px 12px; overflow-wrap:anywhere; }
+  .review-passage{ margin:0 0 8px; font-size:.95rem; color:var(--sub); line-height:1.75;
+    background:var(--sky); border-radius:12px; padding:10px 12px; overflow-wrap:anywhere; }
+
   /* レッスン */
   .lesson-point{ border-top:1px solid var(--line); padding:14px 2px 10px; }
   .lesson-point:first-of-type{ border-top:none; }
@@ -223,7 +248,11 @@
 
   <!-- ホーム -->
   <section id="screen-home" class="screen active" aria-label="ホーム">
-    <p class="lead">レベルを選んでください。10問のクイズです。<br>正解すると1ポイントもらえます。</p>
+    <div class="tabs" role="tablist" aria-label="切り替え">
+      <button type="button" class="tab-btn" id="tab-jlpt" role="tab" aria-selected="true">JLPT</button>
+      <button type="button" class="tab-btn" id="tab-lesson" role="tab" aria-selected="false">レッスン</button>
+    </div>
+    <p class="lead" id="home-lead">レベルを選んでください。14問のクイズです。<br>正解すると1ポイントもらえます。</p>
 
     <div class="card">
       <h2 id="month-title">今月の勉強</h2>
@@ -257,15 +286,23 @@
       <p class="lang-note" id="lang-note"></p>
     </div>
 
-    <div class="card">
-      <h2>レベルを選ぶ</h2>
-      <div class="levels" id="level-list"></div>
+    <div id="panel-jlpt">
+      <div class="card">
+        <h2>レベルを選ぶ</h2>
+        <div class="levels" id="level-list"></div>
+      </div>
+      <div class="card">
+        <h2>模擬試験（タイマー付き）</h2>
+        <p class="lang-note" style="margin:0">実際のJLPTのように、時間を決めて問題を解きます。レベルを選ぶと、模擬試験も始められます。</p>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>レッスン（読んで勉強する）</h2>
-      <p class="lang-note" style="margin:0 0 12px">日本の自転車のルールです。レベルを選んでください。</p>
-      <div class="levels" id="lesson-list"></div>
+    <div id="panel-lesson" hidden>
+      <div class="card">
+        <h2>レッスン（読んで勉強する）</h2>
+        <p class="lang-note" style="margin:0 0 12px">日本の自転車のルールです。レベルを選んでください。</p>
+        <div class="levels" id="lesson-list"></div>
+      </div>
     </div>
   </section>
 
@@ -275,10 +312,12 @@
     <div class="card intro-card">
       <div class="intro-badge" id="intro-badge">N5</div>
       <p class="intro-desc" id="intro-desc"></p>
-      <p class="intro-meta">10問です。答えは4つから選びます（ことば／ぶんぽう／かいわ）</p>
+      <p class="intro-meta">14問です。答えは4つから選びます（ことば／ぶんぽう／かいわ／どっかい／ちょうかい）</p>
       <p class="intro-meta">問題は日本語です。答えの説明は、あなたの国の言葉で出ます。</p>
       <p class="intro-best" id="intro-best"></p>
       <button type="button" class="primary-btn" id="intro-start">クイズを始める</button>
+      <button type="button" class="secondary-btn" id="intro-mock">模擬試験を始める</button>
+      <p class="intro-meta" id="intro-mock-note" style="margin-top:8px"></p>
     </div>
   </section>
 
@@ -287,13 +326,19 @@
     <button type="button" class="back-btn" id="quiz-back">← ホームへ戻る</button>
     <div class="quiz-head">
       <span class="quiz-level" id="quiz-level">N5</span>
-      <span class="quiz-count" id="quiz-count">1 / 10</span>
+      <span class="quiz-count" id="quiz-count">1 / 14</span>
       <span class="streak" id="quiz-streak"></span>
+      <span class="timer" id="quiz-timer" hidden></span>
     </div>
-    <div class="progress" role="progressbar" aria-label="進み具合" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="quiz-progress">
+    <div class="progress" role="progressbar" aria-label="進み具合" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0" id="quiz-progress">
       <div class="progress-bar" id="quiz-progress-bar"></div>
     </div>
     <span class="cat-chip" id="quiz-cat">ことば</span>
+    <div class="passage" id="quiz-passage" hidden></div>
+    <div class="listen-box" id="quiz-listen" hidden>
+      <button type="button" class="listen-btn" id="quiz-listen-btn">🔊 聞く</button>
+      <p class="listen-note" id="quiz-listen-note">ボタンを押して、聞いてください。何回でも聞けます。</p>
+    </div>
     <p class="question" id="quiz-question"></p>
     <div class="options" id="quiz-options"></div>
     <div class="feedback" id="quiz-feedback" aria-live="polite">
@@ -301,6 +346,7 @@
       <p class="exp-label">説明</p>
       <p class="exp" id="feedback-exp"></p>
       <p class="exp-sub" id="feedback-exp-sub"></p>
+      <p class="script" id="feedback-script" hidden></p>
     </div>
     <button type="button" class="primary-btn" id="quiz-next" hidden>次の問題へ</button>
   </section>
@@ -310,7 +356,7 @@
     <button type="button" class="back-btn" id="result-back">← ホームへ戻る</button>
     <div class="card result-score">
       <p class="result-award" id="result-award" aria-hidden="true"></p>
-      <div class="big"><span id="result-score-num">0</span><span class="of"> / 10 問正解</span></div>
+      <div class="big"><span id="result-score-num">0</span><span class="of" id="result-of"> / 14 問正解</span></div>
       <p class="result-msg" id="result-msg"></p>
       <p class="result-meta" id="result-meta"></p>
     </div>
@@ -432,7 +478,11 @@ N5: [
  { c:"かいわ", q:"「すみません、トイレは どこですか。」「___ です。」", o:["きのう","たかい","あちら","だれ"], a:2,
    e:["場所を指すときは「あちらです」と言います。","Khi chỉ một nơi, ta nói “Achira desu” (Ở đằng kia).","指某个地点时说“あちらです”（在那边）。","“Achira desu” means “It is over there.”","နေရာကို ညွှန်ပြတဲ့အခါ 「あちらです」 (ဟိုဘက်မှာပါ) လို့ ပြောပါတယ်။","ठाउँ देखाउँदा「あちらです」(उता छ) भनिन्छ।","Газар заахдаа 「あちらです」 (тэнд байгаа) гэж хэлнэ."] },
  { c:"かいわ", q:"しごとが おわりました。「おつかれさまでした。」「___。」", o:["いただきます","おつかれさまでした","いってきます","ごちそうさまでした"], a:1,
-   e:["仕事の終わりには、お互いに「おつかれさまでした」と言います。","Khi kết thúc công việc, mọi người nói với nhau “Otsukaresama deshita”.","工作结束时，大家互说“おつかれさまでした”（辛苦了）。","At the end of work, people say “Otsukaresama deshita” to each other.","အလုပ် ပြီးတဲ့အခါ အချင်းချင်း 「おつかれさまでした」 လို့ ပြောကြပါတယ်။","काम सकिँदा एकअर्कालाई「おつかれさまでした」भनिन्छ।","Ажил дуусахад бие биедээ 「おつかれさまでした」 гэж хэлдэг."] }
+   e:["仕事の終わりには、お互いに「おつかれさまでした」と言います。","Khi kết thúc công việc, mọi người nói với nhau “Otsukaresama deshita”.","工作结束时，大家互说“おつかれさまでした”（辛苦了）。","At the end of work, people say “Otsukaresama deshita” to each other.","အလုပ် ပြီးတဲ့အခါ အချင်းချင်း 「おつかれさまでした」 လို့ ပြောကြပါတယ်။","काम सकिँदा एकअर्कालाई「おつかれさまでした」भनिन्छ।","Ажил дуусахад бие биедээ 「おつかれさまでした」 гэж хэлдэг."] },
+ { c:"どっかい", p:"わたしは まいあさ 7じに おきます。あさごはんを たべて、8じに うちを でます。かいしゃまで バスで いきます。", q:"わたしは なんじに うちを でますか。", o:["6じ", "7じ", "8じ", "9じ"], a:2, e:["文章に「8じに うちを でます」とあります。", "Trong bài viết: “8 giờ ra khỏi nhà”.", "文中写着“8点出门”。", "The text says: leaves home at 8.", "စာထဲမှာ 「8じに うちを でます」 (၈ နာရီမှာ အိမ်က ထွက်တယ်) လို့ ရေးထားပါတယ်။", "पाठमा「8じに うちを でます」(८ बजे घरबाट निस्कन्छ) लेखिएको छ।", "Бичвэрт 「8じに うちを でます」 (8 цагт гэрээс гарна) гэж байна."] },
+ { c:"どっかい", p:"きのう スーパーへ いきました。さかなと やさいを かいました。さかなは 300円でした。", q:"なにを かいましたか。", o:["にくと くだもの", "さかなと やさい", "パンと ぎゅうにゅう", "ほんと ペン"], a:1, e:["「さかなと やさいを かいました」とあります。", "Trong bài viết: đã mua cá và rau.", "文中写着买了鱼和蔬菜。", "The text says: bought fish and vegetables.", "「さかなと やさいを かいました」 (ငါးနဲ့ ဟင်းသီးဟင်းရွက် ဝယ်ခဲ့တယ်) လို့ ရေးထားပါတယ်။", "「さかなと やさいを かいました」(माछा र तरकारी किनेँ) लेखिएको छ।", "「さかなと やさいを かいました」 (загас, ногоо авсан) гэж байна."] },
+ { c:"ちょうかい", s:"男の人「すみません、このバスは えきへ いきますか。」運転手「はい、いきますよ。つぎが えきです。」", q:"バスは どこへ いきますか。", o:["びょういん", "えき", "がっこう", "ぎんこう"], a:1, e:["運転手が「つぎが えきです」と言いました。", "Tài xế nói: “Trạm tiếp theo là ga”.", "司机说“下一站是车站”。", "The driver said: “The next stop is the station.”", "ယာဉ်မောင်းက 「つぎが えきです」 (နောက်မှတ်တိုင်က ဘူတာပါ) လို့ ပြောပါတယ်။", "चालकले「つぎが えきです」(अर्को स्टप स्टेशन हो) भन्नुभयो।", "Жолооч 「つぎが えきです」 (дараагийн буудал нь өртөө) гэж хэлсэн."] },
+ { c:"ちょうかい", s:"女の人「あしたの てんきは どうですか。」男の人「あめですよ。かさを もって いってください。」", q:"あしたの てんきは どうですか。", o:["はれ", "くもり", "ゆき", "あめ"], a:3, e:["男の人が「あめですよ」と言いました。", "Người đàn ông nói: “Trời mưa đấy”.", "男的说“下雨”。", "The man said: “It will rain.”", "အမျိုးသားက 「あめですよ」 (မိုးရွာမယ်) လို့ ပြောပါတယ်။", "पुरुषले「あめですよ」(पानी पर्छ) भन्नुभयो।", "Эрэгтэй хүн 「あめですよ」 (бороо орно) гэж хэлсэн."] }
 ],
 N4: [
  { c:"ことば", q:"「忙しい」の意味に近いのはどれですか。", o:["暇だ","静かだ","やることが多い","元気だ"], a:2,
@@ -455,6 +505,10 @@ N4: [
    e:["教えてもらった後は「ありがとうございます」と言います。","Sau khi được cho biết thông tin, ta nói cảm ơn.","得到告知后应说“ありがとうございます”（谢谢）。","After being told something, say “Arigatō gozaimasu” (thank you).","ပြောပြပေးပြီးတဲ့နောက်မှာ 「ありがとうございます」 (ကျေးဇူးတင်ပါတယ်) လို့ ပြောပါတယ်။","भनिदिएपछि「ありがとうございます」(धन्यवाद) भनिन्छ।","Хэлж өгсний дараа 「ありがとうございます」 (баярлалаа) гэж хэлдэг."] },
  { c:"かいわ", q:"電話で「田中さんはいますか。」「すみません、今、田中さんは ___。」", o:["出かけています","寝ています","食べています","泳いでいます"], a:0,
    e:["今その場にいないときは「出かけています」と言います。","Khi người đó không có mặt, ta nói “dekakete imasu” (đã đi ra ngoài).","此人不在时说“出かけています”（出去了）。","When the person is not there, say “dekakete imasu” (is out).","အခု အဲဒီနေရာမှာ မရှိတဲ့အခါ 「出かけています」 (အပြင်သွားနေပါတယ်) လို့ ပြောပါတယ်။","अहिले त्यो ठाउँमा नभएको बेला「出かけています」(बाहिर गएको छ) भनिन्छ।","Одоо тэнд байхгүй үед 「出かけています」 (гадагш гарсан) гэж хэлдэг."] },
+ { c:"どっかい", p:"田中さんは先月、日本語の試験を受けました。毎日30分勉強したので、合格しました。今はN3の勉強をしています。", q:"田中さんはどうして合格しましたか。", o:["毎日30分勉強したから", "先生が教えたから", "本を買ったから", "日本に住んでいるから"], a:0, e:["「毎日30分勉強したので、合格しました」とあります。", "Bài viết: vì học 30 phút mỗi ngày nên đã đậu.", "文中写着因为每天学习30分钟，所以合格了。", "The text says: passed because of studying 30 minutes every day.", "「毎日30分勉強したので、合格しました」 (နေ့တိုင်း မိနစ် ၃၀ လေ့လာလို့ အောင်ခဲ့တယ်) လို့ ရေးထားပါတယ်။", "「毎日30分勉強したので、合格しました」(हरेक दिन ३० मिनेट पढेकाले पास भयो) लेखिएको छ।", "「毎日30分勉強したので、合格しました」 (өдөр бүр 30 минут сурсан тул тэнцсэн) гэж байна."] },
+ { c:"どっかい", p:"図書館からのお知らせです。今週の土曜日は、工事のため休みです。日曜日は朝9時から開きます。本は来週の月曜日までに返してください。", q:"図書館が休みなのはいつですか。", o:["金曜日", "土曜日", "日曜日", "月曜日"], a:1, e:["「土曜日は、工事のため休みです」とあります。", "Bài viết: thứ Bảy nghỉ vì sửa chữa.", "文中写着周六因施工休息。", "The text says: closed on Saturday for construction work.", "「土曜日は、工事のため休みです」 (စနေနေ့က ဆောက်လုပ်ရေးကြောင့် ပိတ်တယ်) လို့ ရေးထားပါတယ်။", "「土曜日は、工事のため休みです」(शनिबार निर्माणका कारण बिदा छ) लेखिएको छ।", "「土曜日は、工事のため休みです」 (бямба гарагт засварын улмаас амарна) гэж байна."] },
+ { c:"ちょうかい", s:"店員「いらっしゃいませ。」客「すみません、このシャツのMサイズはありますか。」店員「申し訳ありません。Mサイズは売り切れました。Lサイズならあります。」", q:"シャツのMサイズはどうですか。", o:["あります", "売り切れました", "安いです", "大きいです"], a:1, e:["店員が「Mサイズは売り切れました」と言いました。", "Nhân viên nói: “Cỡ M đã hết hàng”.", "店员说“M码卖完了”。", "The clerk said: “Size M is sold out.”", "ဆိုင်ဝန်ထမ်းက 「Mサイズは売り切れました」 (M ဆိုဒ် ကုန်သွားပါပြီ) လို့ ပြောပါတယ်။", "पसलेले「Mサイズは売り切れました」(M साइज सकियो) भन्नुभयो।", "Худалдагч 「Mサイズは売り切れました」 (M хэмжээ дууссан) гэж хэлсэн."] },
+ { c:"ちょうかい", s:"女「もしもし、明日の会議は3時からでしたね。」男「すみません、4時に変わりました。」女「分かりました。ありがとうございます。」", q:"会議は何時からですか。", o:["2時", "3時", "4時", "5時"], a:2, e:["「4時に変わりました」と言いました。", "Cuộc họp đã đổi thành 4 giờ.", "会议改到4点了。", "The meeting was changed to 4 o'clock.", "「4時に変わりました」 (၄ နာရီကို ပြောင်းသွားတယ်) လို့ ပြောပါတယ်။", "「4時に変わりました」(४ बजेमा परिवर्तन भयो) भनियो।", "「4時に変わりました」 (4 цаг болж өөрчлөгдсөн) гэж хэлсэн."] }
 ],
 N3: [
  { c:"ことば", q:"新しい環境に ___、仕事が楽しくなった。", o:["迷って","壊れて","遅れて","慣れて"], a:3,
@@ -476,7 +530,11 @@ N3: [
  { c:"かいわ", q:"利用者の家族「いつもありがとうございます。」職員「___」", o:["いただきます","こちらこそありがとうございます","失礼いたします","お待たせしました"], a:1,
    e:["感謝されたときは「こちらこそ」と返すと丁寧です。","Khi được cảm ơn, đáp lại “kochira koso” là lịch sự.","受到感谢时，回答“こちらこそ”（我才应该感谢您）很礼貌。","Replying “kochira koso” when thanked is polite.","ကျေးဇူးတင်ခံရတဲ့အခါ 「こちらこそ」 လို့ ပြန်ပြောရင် ယဉ်ကျေးပါတယ်။","धन्यवाद भनिँदा「こちらこそ」भनेर जवाफ दिनु शिष्ट हुन्छ।","Талархал илэрхийлэхэд 「こちらこそ」 гэж хариулах нь эелдэг."] },
  { c:"かいわ", q:"「すみません、もう一度説明していただけますか。」「はい、___」", o:["ごちそうさまです","いってらっしゃい","もちろんです","おやすみなさい"], a:2,
-   e:["お願いを受けるときは「もちろんです」と言います。","Khi đồng ý với một yêu cầu, ta nói “Mochiron desu” (Tất nhiên rồi).","接受请求时说“もちろんです”（当然可以）。","“Mochiron desu” means “Of course” when accepting a request.","တောင်းဆိုမှုကို လက်ခံတဲ့အခါ 「もちろんです」 (ရပါတယ်၊ သေချာပေါက်ပါ) လို့ ပြောပါတယ်။","अनुरोध स्वीकार गर्दा「もちろんです」(अवश्य) भनिन्छ।","Хүсэлтийг хүлээн авахдаа 「もちろんです」 (мэдээж) гэж хэлдэг."] }
+   e:["お願いを受けるときは「もちろんです」と言います。","Khi đồng ý với một yêu cầu, ta nói “Mochiron desu” (Tất nhiên rồi).","接受请求时说“もちろんです”（当然可以）。","“Mochiron desu” means “Of course” when accepting a request.","တောင်းဆိုမှုကို လက်ခံတဲ့အခါ 「もちろんです」 (ရပါတယ်၊ သေချာပေါက်ပါ) လို့ ပြောပါတယ်။","अनुरोध स्वीकार गर्दा「もちろんです」(अवश्य) भनिन्छ।","Хүсэлтийг хүлээн авахдаа 「もちろんです」 (мэдээж) гэж хэлдэг."] },
+ { c:"どっかい", p:"私の町では、最近自転車を使う人が増えている。健康のためだけではなく、駅までの道が混んでいるからだ。市役所は駅の近くに新しい駐輪場を作る予定だ。", q:"自転車を使う人が増えた理由は何ですか。", o:["駐輪場ができたから", "健康のためと、道が混んでいるから", "バスがなくなったから", "自転車が安くなったから"], a:1, e:["健康のためと、駅までの道が混んでいることが理由です。", "Lý do là vì sức khỏe và đường đến ga bị tắc.", "理由是为了健康，而且去车站的路很堵。", "The reasons are health and the crowded road to the station.", "ကျန်းမာရေးအတွက်နဲ့ ဘူတာအထိ လမ်း ပိတ်နေတာက အကြောင်းရင်း ဖြစ်ပါတယ်။", "स्वास्थ्यका लागि र स्टेशन जाने बाटो जाम भएकाले हो।", "Эрүүл мэндийн төлөө, мөн өртөө хүртэлх зам түгжрэлтэй байгаа нь шалтгаан."] },
+ { c:"どっかい", p:"介護施設では、利用者が安心して生活できるよう、職員同士の連絡を大切にしている。毎朝の会議で、その日の注意点を全員で確認する。小さな変化に早く気づくことが、大きな事故を防ぐことにつながる。", q:"毎朝の会議では何をしますか。", o:["利用者と食事をする", "その日の注意点を確認する", "家族に電話する", "掃除をする"], a:1, e:["毎朝の会議で、その日の注意点を全員で確認します。", "Trong cuộc họp mỗi sáng, mọi người cùng xác nhận những điểm cần chú ý trong ngày.", "每天早上的会议上，大家一起确认当天的注意事项。", "At the morning meeting, everyone checks the points to watch that day.", "မနက်တိုင်း အစည်းအဝေးမှာ အဲဒီနေ့ သတိထားရမယ့်အချက်တွေကို အားလုံး စစ်ဆေးကြပါတယ်။", "हरेक बिहानको बैठकमा त्यस दिनका ध्यान दिनुपर्ने कुराहरू सबैले जाँच गर्छन्।", "Өглөө бүрийн хуралд тэр өдрийн анхаарах зүйлсийг бүгд шалгана."] },
+ { c:"ちょうかい", s:"男「すみません、この薬は1日に何回飲みますか。」薬剤師「朝と夜、1日2回です。食事の後に飲んでください。」男「分かりました。」", q:"薬は1日に何回飲みますか。", o:["1回", "2回", "3回", "4回"], a:1, e:["薬剤師が「朝と夜、1日2回です」と言いました。", "Dược sĩ nói: “Sáng và tối, một ngày 2 lần”.", "药剂师说“早上和晚上，一天2次”。", "The pharmacist said: “Morning and night, twice a day.”", "ဆေးဝါးပညာရှင်က 「朝と夜、1日2回です」 (မနက်နဲ့ ည၊ တစ်နေ့ ၂ ကြိမ်ပါ) လို့ ပြောပါတယ်။", "फार्मासिस्टले「朝と夜、1日2回です」(बिहान र बेलुका, दिनमा २ पटक) भन्नुभयो।", "Эм зүйч 「朝と夜、1日2回です」 (өглөө, орой, өдөрт 2 удаа) гэж хэлсэн."] },
+ { c:"ちょうかい", s:"女「明日の天気はどうでしょう。」男「午前中は晴れますが、午後から雨が降るそうです。」女「じゃあ、傘を持って行きます。」", q:"明日の午後はどうなりますか。", o:["晴れる", "雨が降る", "雪が降る", "風が強い"], a:1, e:["「午後から雨が降るそうです」と言いました。", "Nghe nói từ buổi chiều trời sẽ mưa.", "听说下午开始下雨。", "It is said that rain will fall from the afternoon.", "「午後から雨が降るそうです」 (နေ့လည်ပိုင်းကနေ မိုးရွာမယ်လို့ ကြားတယ်) လို့ ပြောပါတယ်။", "「午後から雨が降るそうです」(दिउँसोदेखि पानी पर्ने रे) भनियो।", "「午後から雨が降るそうです」 (үдээс хойш бороо орох гэнэ) гэж хэлсэн."] }
 ],
 N2: [
  { c:"ことば", q:"彼は仕事のやり方を変えるために、手順を見直した。「見直す」の意味はどれですか。", o:["見ない","覚える","もう一度考える","数える"], a:2,
@@ -498,7 +556,11 @@ N2: [
  { c:"かいわ", q:"家族「母の様子はどうですか。」職員「今日は食事をしっかり召し上がり、___ お過ごしでした。」", o:["穏やかに","急に","勝手に","無理に"], a:0,
    e:["落ち着いた様子を「穏やかに過ごす」と言います。","Trạng thái bình tĩnh được diễn tả là “odayaka ni sugosu”.","平静安稳的状态叫“穏やかに過ごす”。","Spending time calmly is “odayaka ni sugosu.”","တည်ငြိမ်အေးချမ်းတဲ့ အခြေအနေကို 「穏やかに過ごす」 လို့ ပြောပါတယ်။","शान्त अवस्थालाई「穏やかに過ごす」भनिन्छ।","Тайван байдлыг 「穏やかに過ごす」 гэнэ."] },
  { c:"かいわ", q:"「ご不明な点があれば、___ お声がけください。」", o:["決して","遠慮なく","やっと","たまに"], a:1,
-   e:["気軽に声をかけてほしいときは「遠慮なく」と言います。","Khi muốn ai đó cứ thoải mái hỏi, ta nói “enryo naku”.","希望对方不要客气地询问时，说“遠慮なく”。","“Enryo naku” means “please do not hesitate.”","အားမနာဘဲ ပြောစေချင်တဲ့အခါ 「遠慮なく」 လို့ ပြောပါတယ်။","संकोच नगरी भन्न लगाउँदा「遠慮なく」भनिन्छ।","Санаа зоволгүй хэлээрэй гэхдээ 「遠慮なく」 гэж хэлдэг."] }
+   e:["気軽に声をかけてほしいときは「遠慮なく」と言います。","Khi muốn ai đó cứ thoải mái hỏi, ta nói “enryo naku”.","希望对方不要客气地询问时，说“遠慮なく”。","“Enryo naku” means “please do not hesitate.”","အားမနာဘဲ ပြောစေချင်တဲ့အခါ 「遠慮なく」 လို့ ပြောပါတယ်။","संकोच नगरी भन्न लगाउँदा「遠慮なく」भनिन्छ।","Санаа зоволгүй хэлээрэй гэхдээ 「遠慮なく」 гэж хэлдэг."] },
+ { c:"どっかい", p:"近年、外国人介護職員の数が増加している。彼らが長く働き続けられるかどうかは、日本語能力だけでなく、職場の受け入れ体制にも左右される。相談できる先輩がいる職場では、離職率が低いという調査結果もある。", q:"外国人介護職員が長く働くために大切なのは何ですか。", o:["日本語能力だけ", "給料だけ", "日本語能力と職場の体制", "仕事の量だけ"], a:2, e:["日本語能力だけでなく、職場の受け入れ体制も大切だと書かれています。", "Bài viết nói không chỉ năng lực tiếng Nhật mà cả hệ thống tiếp nhận của nơi làm việc cũng quan trọng.", "文中说不仅日语能力，职场的接纳体制也很重要。", "The text says not only Japanese ability but also the workplace support system matters.", "ဂျပန်စာ အရည်အချင်းတင်မကဘဲ လုပ်ငန်းခွင်ရဲ့ လက်ခံမှု စနစ်လည်း အရေးကြီးတယ်လို့ ရေးထားပါတယ်။", "जापानी क्षमता मात्र होइन, कार्यस्थलको स्वागत प्रणाली पनि महत्त्वपूर्ण छ भनेर लेखिएको छ।", "Япон хэлний чадвараас гадна ажлын байрны дэмжлэгийн тогтолцоо ч чухал гэж бичсэн байна."] },
+ { c:"どっかい", p:"市の図書館は、利用者の減少を受けて開館時間を見直すことにした。平日の夜の利用が少ないため、閉館時間を1時間早める一方で、土日の開館時間を延ばす。市民からは、週末に家族で利用しやすくなると歓迎の声が上がっている。", q:"図書館の変更で正しいのはどれですか。", o:["平日の閉館を早め、土日を延ばす", "毎日閉館を早める", "土日を休みにした", "開館時間を全部延ばした"], a:0, e:["平日の閉館を1時間早め、土日の開館時間を延ばします。", "Đóng cửa sớm hơn vào ngày thường và kéo dài giờ mở cửa cuối tuần.", "平日提前关门，周末延长开放时间。", "Weekday closing moves earlier, and weekend hours are extended.", "အပတ်ရက်တွေမှာ စောစော ပိတ်ပြီး စနေ၊ တနင်္ဂနွေမှာ ဖွင့်ချိန် တိုးချဲ့ပါတယ်။", "हप्ताका दिनमा चाँडो बन्द गरी शनिबार-आइतबार खुल्ने समय बढाइन्छ।", "Ажлын өдөр эрт хааж, амралтын өдөр нээх цагийг сунгана."] },
+ { c:"ちょうかい", s:"女「来月のシフトについて相談したいんですが。」上司「どうしましたか。」女「子どもの行事があるので、15日は休みをいただきたいです。」上司「分かりました。代わりの人を探しましょう。」", q:"女性はなぜ15日に休みたいのですか。", o:["病気だから", "子どもの行事があるから", "旅行するから", "試験があるから"], a:1, e:["子どもの行事があるので、休みがほしいと言いました。", "Cô ấy nói muốn nghỉ vì có sự kiện của con.", "她说因为有孩子的活动，所以想请假。", "She said she wants the day off because of her child's event.", "ကလေးရဲ့ ပွဲရှိလို့ နားရက် လိုချင်တယ်လို့ ပြောပါတယ်။", "बच्चाको कार्यक्रम भएकाले बिदा चाहियो भन्नुभयो।", "Хүүхдийн арга хэмжээ байгаа тул амралт авмаар байна гэж хэлсэн."] },
+ { c:"ちょうかい", s:"男「新しい機械の使い方を教えてください。」女「まず電源を入れて、緑のボタンを押します。終わったら、必ず記録用紙に書いてください。」男「記録はどこに書きますか。」女「机の上のファイルです。」", q:"機械を使った後、何をしなければなりませんか。", o:["電源を切るだけ", "記録用紙に書く", "上司に電話する", "掃除をする"], a:1, e:["終わったら、必ず記録用紙に書くように言われました。", "Được dặn là sau khi xong phải ghi vào giấy ghi chép.", "被告知用完后一定要写在记录纸上。", "She was told to always write on the record sheet after finishing.", "ပြီးရင် မှတ်တမ်းစာရွက်မှာ သေချာပေါက် ရေးဖို့ ပြောခံရပါတယ်။", "सकिएपछि अनिवार्य रूपमा अभिलेख कागजमा लेख्न भनियो।", "Дууссаны дараа заавал бүртгэлийн хуудсанд бичих ёстой гэж хэлсэн."] }
 ],
 N1: [
  { c:"ことば", q:"彼の説明は曖昧で、結論が分かりにくかった。「曖昧」の意味に近いのはどれですか。", o:["詳しい","短い","はっきりしない","正確だ"], a:2,
@@ -520,7 +582,11 @@ N1: [
  { c:"かいわ", q:"家族「今後の方針について相談したいのですが。」職員「承知しました。___ お話を伺います。」", o:["勝手に","詳しく","たまに","無理に"], a:1,
    e:["相談を受けるときは「詳しくお話を伺います」が丁寧です。","Khi tiếp nhận tư vấn, nói “Tôi sẽ lắng nghe chi tiết” là lịch sự.","接受咨询时说“我会详细听您说”很礼貌。","“I will listen in detail” is a polite reply when accepting a consultation.","တိုင်ပင်ဆွေးနွေးမှုကို လက်ခံတဲ့အခါ 「詳しくお話を伺います」 (အသေးစိတ် နားထောင်ပေးပါမယ်) လို့ ပြောရင် ယဉ်ကျေးပါတယ်။","परामर्श लिँदा「詳しくお話を伺います」(विस्तारमा सुन्छु) भन्नु शिष्ट हुन्छ।","Зөвлөгөө авахдаа 「詳しくお話を伺います」 (дэлгэрэнгүй сонсъё) гэх нь эелдэг."] },
  { c:"かいわ", q:"「ご迷惑をおかけして申し訳ございません。」「___、お気になさらないでください。」", o:["いえいえ","ぜひ","必ず","やっと"], a:0,
-   e:["謝られたときは「いえいえ」と返すと、相手を安心させられます。","Khi được xin lỗi, đáp “ieie” sẽ giúp đối phương yên tâm.","对方道歉时回答“いえいえ”（没关系）可以让对方安心。","Replying “ieie” to an apology reassures the other person.","တောင်းပန်ခံရတဲ့အခါ 「いえいえ」 လို့ ပြန်ပြောရင် တစ်ဖက်လူ စိတ်အေးသွားနိုင်ပါတယ်။","माफी मागिँदा「いえいえ」भनेर जवाफ दिँदा अर्को मानिस ढुक्क हुन्छ।","Уучлал гуйхад 「いえいえ」 гэж хариулбал нөгөө хүн тайвширна."] }
+   e:["謝られたときは「いえいえ」と返すと、相手を安心させられます。","Khi được xin lỗi, đáp “ieie” sẽ giúp đối phương yên tâm.","对方道歉时回答“いえいえ”（没关系）可以让对方安心。","Replying “ieie” to an apology reassures the other person.","တောင်းပန်ခံရတဲ့အခါ 「いえいえ」 လို့ ပြန်ပြောရင် တစ်ဖက်လူ စိတ်အေးသွားနိုင်ပါတယ်။","माफी मागिँदा「いえいえ」भनेर जवाफ दिँदा अर्को मानिस ढुक्क हुन्छ।","Уучлал гуйхад 「いえいえ」 гэж хариулбал нөгөө хүн тайвширна."] },
+ { c:"どっかい", p:"介護人材の不足が深刻化する中、テクノロジーの活用が注目されている。見守りセンサーや記録支援システムは職員の負担を軽減しうるが、導入そのものが目的化すれば現場の実情に合わない。重要なのは、技術を人の手によるケアを補完するものとして位置づけ、現場の声を反映しながら運用することである。", q:"筆者が最も言いたいことは何ですか。", o:["技術を導入すれば問題は解決する", "技術は人のケアを補うものとして、現場の声を反映して使うべきだ", "介護に技術は不要だ", "職員を減らすべきだ"], a:1, e:["技術は人のケアを補完するものとして、現場の声を反映して使うことが重要だと述べています。", "Tác giả nói công nghệ cần được dùng để bổ trợ cho chăm sóc của con người, phản ánh tiếng nói của hiện trường.", "作者说技术应作为补充人工护理的手段，并反映现场的声音来运用。", "The author says technology should complement human care and reflect voices from the field.", "နည်းပညာကို လူသားရဲ့ စောင့်ရှောက်မှုကို ဖြည့်စွက်တဲ့အရာအဖြစ် လုပ်ငန်းခွင်ရဲ့ အသံတွေကို ထင်ဟပ်ပြီး သုံးသင့်တယ်လို့ ပြောထားပါတယ်။", "प्रविधिलाई मानव हेरचाहको पूरकका रूपमा, क्षेत्रका आवाजहरू प्रतिबिम्बित गर्दै प्रयोग गर्नुपर्छ भनिएको छ।", "Технологийг хүний асаргааг нөхөх зүйл болгон, талбарын дуу хоолойг тусган ашиглах хэрэгтэй гэжээ."] },
+ { c:"どっかい", p:"言語習得において、誤りを恐れて発話を避ける学習者は少なくない。しかし、実際のコミュニケーションの場で試行錯誤を重ねることこそが、運用能力の向上につながる。教育の場では、正確さのみを評価するのではなく、伝えようとする姿勢を肯定的に捉える視点が求められる。", q:"本文の内容に合うのはどれですか。", o:["誤りは避けるべきだ", "正確さだけが大切だ", "試行錯誤が運用能力の向上につながる", "発話は少なくてよい"], a:2, e:["試行錯誤を重ねることが運用能力の向上につながると書かれています。", "Bài viết nói việc thử và sai nhiều lần dẫn đến nâng cao năng lực sử dụng ngôn ngữ.", "文中写着不断试错能提高运用能力。", "The text says repeated trial and error leads to better practical ability.", "အမှားလုပ်လိုက် ပြင်လိုက်နဲ့ ကြိုးစားတာက လက်တွေ့ အသုံးချနိုင်စွမ်း တိုးတက်စေတယ်လို့ ရေးထားပါတယ်။", "परीक्षण र त्रुटि दोहोर्‍याउनुले व्यावहारिक क्षमतामा सुधार ल्याउँछ भनेर लेखिएको छ।", "Туршиж алдахыг давтах нь хэрэглээний чадварыг дээшлүүлдэг гэж бичсэн байна."] },
+ { c:"ちょうかい", s:"上司「来年度の研修計画について、意見を聞かせてください。」職員「新人向けの研修は好評でしたが、中堅職員向けの内容が不足していると感じます。」上司「では、来年度は中堅向けを充実させましょう。」", q:"職員が不足していると感じているのは何ですか。", o:["新人向け研修", "中堅職員向け研修", "研修の時間", "講師の数"], a:1, e:["中堅職員向けの内容が不足していると言いました。", "Nhân viên nói nội dung dành cho nhân viên trung cấp còn thiếu.", "职员说面向中坚职员的内容不足。", "The staff member said content for mid-level staff is lacking.", "အလယ်အလတ် ဝန်ထမ်းတွေအတွက် အကြောင်းအရာ မလုံလောက်ဘူးလို့ ပြောပါတယ်။", "मध्यम तहका कर्मचारीका लागि सामग्री अपुग छ भन्नुभयो।", "Дунд шатны ажилтнуудад зориулсан агуулга дутагдалтай гэж хэлсэн."] },
+ { c:"ちょうかい", s:"女「昨日の会議で決まったことを確認させてください。」男「はい。来月から記録の方法を変更し、月末に一度、全体で見直すことになりました。」女「変更の開始は来月の1日からですね。」男「そのとおりです。」", q:"記録の方法の変更はいつからですか。", o:["今月から", "来月の1日から", "月末から", "来年から"], a:1, e:["変更の開始は来月の1日からだと確認しています。", "Họ xác nhận việc thay đổi bắt đầu từ ngày 1 tháng sau.", "他们确认变更从下个月1号开始。", "They confirm the change starts on the 1st of next month.", "ပြောင်းလဲမှု စတင်တာက နောက်လ ၁ ရက်နေ့ကစတယ်လို့ အတည်ပြုနေကြပါတယ်။", "परिवर्तन अर्को महिनाको १ तारिखदेखि सुरु हुन्छ भनेर पुष्टि गरिरहेका छन्।", "Өөрчлөлт дараа сарын 1-нээс эхэлнэ гэж баталгаажуулж байна."] }
 ]
 };
 
@@ -796,6 +862,8 @@ function navEnter(id){
   showScreen(id);
 }
 function goHome(){
+  stopTimer();
+  stopSpeech();
   /* 画面内の戻るボタンは履歴に頼らず、直接ホームを表示する。
      履歴の現在位置もホームに書き換え、状態の食い違いを防ぐ。
      クイズの途中でも、解いた分のポイント・統計は保存済みのまま残る。 */
@@ -832,6 +900,19 @@ window.addEventListener("pageshow", function(e){
   if(e.persisted) restoreFromState(history.state);
 });
 function el(id){ return document.getElementById(id); }
+
+/* ---------- タブ切り替え ---------- */
+var currentTab = "jlpt";
+function setTab(name){
+  currentTab = name;
+  el("tab-jlpt").setAttribute("aria-selected", name === "jlpt" ? "true" : "false");
+  el("tab-lesson").setAttribute("aria-selected", name === "lesson" ? "true" : "false");
+  el("panel-jlpt").hidden = name !== "jlpt";
+  el("panel-lesson").hidden = name !== "lesson";
+  el("home-lead").innerHTML = name === "jlpt"
+    ? "レベルを選んでください。14問のクイズです。<br>正解すると1ポイントもらえます。"
+    : "レッスンは読んで勉強します。<br>レベルを選んでください。";
+}
 
 /* ---------- ホーム ---------- */
 function renderHome(){
@@ -882,7 +963,7 @@ function renderLevels(){
     btn.innerHTML =
       '<span class="level-badge lv-' + level.id + '">' + level.id + '</span>' +
       '<span class="level-main"><span class="level-desc"></span>' +
-      '<span class="level-best">' + (typeof best === "number" ? "一番よかった点：" + best + " / 10" : "まだやっていません") + '</span></span>' +
+      '<span class="level-best">' + (typeof best === "number" ? "一番よかった点：" + best + " / 14" : "まだやっていません") + '</span></span>' +
       '<span class="level-arrow" aria-hidden="true">›</span>';
     btn.querySelector(".level-desc").textContent = level.desc;
     btn.addEventListener("click", function(){ openIntro(level.id); });
@@ -905,27 +986,89 @@ function openIntro(levelId){
   el("intro-desc").textContent = levelId + "：" + levelInfo(levelId).desc;
   var best = state.best[levelId];
   el("intro-best").textContent = typeof best === "number"
-    ? "一番よかった点：" + best + " / 10"
+    ? "一番よかった点：" + best + " / 14"
      : "一番よかった点：まだありません";
+  el("intro-mock").textContent = "模擬試験を始める（タイマー" + MOCK_MINUTES[levelId] + "分）";
+  el("intro-mock-note").textContent = "模擬試験では、答えても正解は出ません。全部終わってから結果が出ます。";
   navEnter("screen-intro");
 }
 
 /* ---------- クイズ ---------- */
+/* 模擬試験の制限時間（分）。14問に合わせてレベルごとに設定する */
+var MOCK_MINUTES = { N5:10, N4:12, N3:14, N2:16, N1:18 };
 var quiz = null;
-function startQuiz(){
+function startQuiz(mode){
+  stopTimer();
+  stopSpeech();
   quiz = {
     level: currentLevel,
+    mode: mode === "mock" ? "mock" : "normal",
     index: 0,
     score: 0,
     streak: 0,
+    timedOut: false,
     answers: [] /* {q, chosen, correct} */
   };
   applyLevelColor(currentLevel);
   var badge = el("quiz-level");
-  badge.textContent = currentLevel;
+  badge.textContent = currentLevel + (quiz.mode === "mock" ? " 模擬試験" : "");
   badge.className = "quiz-level lv-" + currentLevel;
+  el("quiz-timer").hidden = quiz.mode !== "mock";
   navEnter("screen-quiz");
   renderQuestion();
+  if(quiz.mode === "mock") startTimer(MOCK_MINUTES[currentLevel] * 60);
+}
+var timerId = null;
+var timeLeft = 0;
+function startTimer(seconds){
+  timeLeft = seconds;
+  updateTimer();
+  timerId = setInterval(function(){
+    timeLeft -= 1;
+    updateTimer();
+    if(timeLeft <= 0){
+      stopTimer();
+      timeUp();
+    }
+  }, 1000);
+}
+function stopTimer(){
+  if(timerId){ clearInterval(timerId); timerId = null; }
+}
+function updateTimer(){
+  var t = el("quiz-timer");
+  var m = Math.floor(Math.max(timeLeft, 0) / 60);
+  var s = Math.max(timeLeft, 0) % 60;
+  t.textContent = "⏰ " + m + ":" + (s < 10 ? "0" + s : s);
+  t.className = "timer" + (timeLeft <= 60 ? " warn" : "");
+}
+function timeUp(){
+  if(!quiz) return;
+  quiz.timedOut = true;
+  stopSpeech();
+  var questions = QUESTIONS[quiz.level];
+  while(quiz.answers.length < questions.length){
+    quiz.answers.push({ q:questions[quiz.answers.length], chosen:-1, correct:false });
+  }
+  showResult();
+}
+function stopSpeech(){
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+}
+function speakScript(text){
+  try{
+    if(!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return false;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP";
+    u.rate = 0.9;
+    var voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+    for(var i=0;i<voices.length;i++){
+      if(voices[i].lang && voices[i].lang.indexOf("ja") === 0){ u.voice = voices[i]; break; }
+    }
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
 }
 function explanationFor(q){
   return { main:q.e[EXP_INDEX[state.lang]], sub:"" };
@@ -939,6 +1082,22 @@ function renderQuestion(){
   el("quiz-progress-bar").style.width = (quiz.index / questions.length * 100) + "%";
   el("quiz-cat").textContent = q.c;
   el("quiz-question").textContent = q.q;
+  var passage = el("quiz-passage");
+  if(q.p){
+    passage.textContent = q.p;
+    passage.hidden = false;
+  }else{
+    passage.textContent = "";
+    passage.hidden = true;
+  }
+  var listen = el("quiz-listen");
+  if(q.s){
+    listen.hidden = false;
+    el("quiz-listen-btn").textContent = "🔊 聞く";
+    el("quiz-listen-note").textContent = "ボタンを押して、聞いてください。何回でも聞けます。";
+  }else{
+    listen.hidden = true;
+  }
 
   var box = el("quiz-options");
   box.innerHTML = "";
@@ -984,6 +1143,20 @@ function answer(chosen){
   }
   saveState();
 
+  if(quiz.mode === "mock"){
+    /* 模擬試験では正解・説明を出さず、次の問題へ進む */
+    stopSpeech();
+    if(quiz.index + 1 >= questions.length){
+      stopTimer();
+      showResult();
+    }else{
+      quiz.index += 1;
+      renderQuestion();
+      window.scrollTo(0,0);
+    }
+    return;
+  }
+
   var buttons = el("quiz-options").children;
   for(var i=0;i<buttons.length;i++){
     buttons[i].disabled = true;
@@ -1009,6 +1182,14 @@ function answer(chosen){
   var exp = explanationFor(q);
   el("feedback-exp").textContent = exp.main;
   el("feedback-exp-sub").textContent = exp.sub;
+  var scriptEl = el("feedback-script");
+  if(q.s){
+    scriptEl.textContent = "聞いた文：" + q.s;
+    scriptEl.hidden = false;
+  }else{
+    scriptEl.textContent = "";
+    scriptEl.hidden = true;
+  }
 
   var next = el("quiz-next");
   next.textContent = quiz.index + 1 >= questions.length ? "結果を見る" : "次の問題へ";
@@ -1082,16 +1263,18 @@ function showResult(){
   }
   el("result-award").textContent =
     quiz.score === total ? "🏆" :
-    quiz.score >= 8 ? "💮" :
-    quiz.score >= 5 ? "⭐" : "🌱";
+    quiz.score >= 11 ? "💮" :
+    quiz.score >= 7 ? "⭐" : "🌱";
   el("result-score-num").textContent = quiz.score;
+  el("result-of").textContent = " / " + total + " 問正解";
   el("result-msg").textContent =
-    quiz.score === total ? "全部正解です。すばらしい！" :
-    quiz.score >= 8 ? "よくできました！" :
-    quiz.score >= 5 ? "いいですね。間違えた問題をもう一度見ましょう。" :
-    "間違えた問題を見て、もう一度やりましょう。";
+    (quiz.timedOut ? "時間が終わりました。" : "") +
+    (quiz.score === total ? "全部正解です。すばらしい！" :
+    quiz.score >= 11 ? "よくできました！" :
+    quiz.score >= 7 ? "いいですね。間違えた問題をもう一度見ましょう。" :
+    "間違えた問題を見て、もう一度やりましょう。");
   el("result-meta").textContent =
-    quiz.level + "　もらったポイント：" + quiz.score + " pt　一番よかった点：" +
+    quiz.level + (quiz.mode === "mock" ? " 模擬試験" : "") + "　もらったポイント：" + quiz.score + " pt　一番よかった点：" +
     state.best[quiz.level] + " / " + total + (isNewBest && typeof prevBest === "number" ? "（ベスト更新！）" : "") +
     "　あなたのレベル：" + currentTitle(state.totalPoints).now.name;
 
@@ -1110,12 +1293,17 @@ function showResult(){
       var exp = explanationFor(a.q);
       item.innerHTML =
         '<p class="review-q"><span class="cat-chip"></span><span class="rq-text"></span></p>' +
+        '<p class="review-passage" hidden></p>' +
         '<p class="review-line"><span class="tag tag-ng">あなたの答え：</span><span class="ra-chosen"></span></p>' +
         '<p class="review-line"><span class="tag tag-ok">正解：</span><span class="ra-correct"></span></p>' +
         '<p class="review-exp"></p>';
       item.querySelector(".cat-chip").textContent = a.q.c;
       item.querySelector(".rq-text").textContent = a.q.q;
-      item.querySelector(".ra-chosen").textContent = a.q.o[a.chosen];
+      var rp = item.querySelector(".review-passage");
+      if(a.q.p){ rp.textContent = a.q.p; rp.hidden = false; }
+      else if(a.q.s){ rp.textContent = "聞いた文：" + a.q.s; rp.hidden = false; }
+      item.querySelector(".ra-chosen").textContent =
+        a.chosen >= 0 ? a.q.o[a.chosen] : "答えていません（時間切れ）";
       item.querySelector(".ra-correct").textContent = a.q.o[a.q.a];
       item.querySelector(".review-exp").textContent =
         exp.sub ? exp.main + " " + exp.sub : exp.main;
@@ -1184,7 +1372,22 @@ el("quiz-back").addEventListener("click", goHome);
 el("result-back").addEventListener("click", goHome);
 el("lesson-back").addEventListener("click", goHome);
 el("lesson-home").addEventListener("click", goHome);
-el("intro-start").addEventListener("click", startQuiz);
+el("tab-jlpt").addEventListener("click", function(){ setTab("jlpt"); });
+el("tab-lesson").addEventListener("click", function(){ setTab("lesson"); });
+el("intro-start").addEventListener("click", function(){ startQuiz("normal"); });
+el("intro-mock").addEventListener("click", function(){ startQuiz("mock"); });
+el("quiz-listen-btn").addEventListener("click", function(){
+  if(!quiz) return;
+  var q = QUESTIONS[quiz.level][quiz.index];
+  if(!q || !q.s) return;
+  if(!speakScript(q.s)){
+    /* 音声が使えない環境では文章を表示して解けるようにする */
+    el("quiz-listen-note").textContent = "このスマホでは音声が使えません。文を読んで答えてください。";
+    var passage = el("quiz-passage");
+    passage.textContent = q.s;
+    passage.hidden = false;
+  }
+});
 el("quiz-next").addEventListener("click", function(){
   if(quiz.index + 1 >= QUESTIONS[quiz.level].length){
     showResult();
@@ -1194,7 +1397,7 @@ el("quiz-next").addEventListener("click", function(){
     window.scrollTo(0,0);
   }
 });
-el("result-retry").addEventListener("click", startQuiz);
+el("result-retry").addEventListener("click", function(){ startQuiz(quiz ? quiz.mode : "normal"); });
 el("result-home").addEventListener("click", goHome);
 
 try{ history.replaceState({ screen:"screen-home" }, ""); }catch(e){}
