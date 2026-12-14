@@ -63,8 +63,12 @@
     display:flex; align-items:center; justify-content:center;
     font-size:1.35rem; font-weight:800; color:#fff;
   }
-  .lv-N5{ background:#2ea36b; } .lv-N4{ background:#1f9bb3; }
-  .lv-N3{ background:#1479c9; } .lv-N2{ background:#6a5acd; } .lv-N1{ background:#c94f7c; }
+  .lv-N5{ background:#2ea36b; } .lv-N4{ background:#1479c9; }
+  .lv-N3{ background:#7b4fc9; } .lv-N2{ background:#e07b1f; } .lv-N1{ background:#d64545; }
+  .level-btn{ border-left-width:8px; }
+  .lb-N5{ border-left-color:#2ea36b; } .lb-N4{ border-left-color:#1479c9; }
+  .lb-N3{ border-left-color:#7b4fc9; } .lb-N2{ border-left-color:#e07b1f; } .lb-N1{ border-left-color:#d64545; }
+  :root{ --accent:#1479c9; --accent-bg:#e3f1fb; }
   .level-main{ flex:1 1 auto; min-width:0; }
   .level-desc{ display:block; font-size:.95rem; }
   .level-best{ display:block; font-size:.82rem; color:var(--sub); margin-top:2px; }
@@ -91,6 +95,8 @@
     font-size:1.15rem; font-weight:800; padding:14px;
   }
   .primary-btn:active{ background:var(--blue-dark); }
+  #intro-start, #quiz-next{ background:var(--accent); }
+  #intro-start:active, #quiz-next:active{ filter:brightness(.88); }
   .primary-btn[hidden]{ display:none; }
   .secondary-btn{
     display:block; width:100%; min-height:56px; margin-top:12px;
@@ -113,10 +119,10 @@
   }
   .streak.show{ visibility:visible; }
   .progress{ height:10px; background:var(--line); border-radius:999px; overflow:hidden; margin-bottom:18px; }
-  .progress-bar{ height:100%; width:0; background:var(--blue); border-radius:999px; transition:width .35s ease; }
+  .progress-bar{ height:100%; width:0; background:var(--accent); border-radius:999px; transition:width .35s ease; }
   .cat-chip{
-    display:inline-block; font-size:.85rem; font-weight:700; color:var(--blue-dark);
-    background:var(--sky); border-radius:999px; padding:3px 14px; margin-bottom:12px;
+    display:inline-block; font-size:.85rem; font-weight:700; color:var(--accent);
+    background:var(--accent-bg); border-radius:999px; padding:3px 14px; margin-bottom:12px;
   }
   .question{ font-size:1.3rem; font-weight:700; line-height:1.7; margin:0 0 20px; overflow-wrap:anywhere; }
   .options{ display:grid; gap:12px; }
@@ -167,8 +173,32 @@
   .review-exp{ margin:6px 0 10px; color:var(--sub); font-size:.95rem; overflow-wrap:anywhere; }
   .all-correct{ text-align:center; font-size:1.05rem; font-weight:700; color:var(--green); margin:4px 0; }
 
+  /* 称号 */
+  .title-box{ margin-top:14px; background:linear-gradient(135deg,#fff7e0,#ffe9c9);
+    border:1px solid #f2d492; border-radius:14px; padding:12px 14px; }
+  .title-now{ font-size:1.05rem; font-weight:800; margin:0; }
+  .title-now .medal{ margin-right:6px; }
+  .title-next{ font-size:.85rem; color:var(--sub); margin:4px 0 8px; }
+  .title-progress{ height:8px; background:#f2e2bd; border-radius:999px; overflow:hidden; }
+  .title-progress-bar{ height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg,#f5b921,#e8930c); transition:width .4s ease; }
+
+  /* 結果のトロフィー・花丸 */
+  .result-award{ font-size:3.4rem; line-height:1.2; margin:0 0 2px;
+    animation:award-pop .55s ease; }
+  @keyframes award-pop{
+    0%{ transform:scale(.4); opacity:0; }
+    60%{ transform:scale(1.18); opacity:1; }
+    100%{ transform:scale(1); }
+  }
+
+  /* 紙吹雪 */
+  #confetti-canvas{ position:fixed; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:50; }
+
   @media (prefers-reduced-motion: reduce){
-    .progress-bar{ transition:none; }
+    .progress-bar, .title-progress-bar{ transition:none; }
+    .result-award{ animation:none; }
   }
 </style>
 </head>
@@ -196,6 +226,13 @@
         </div>
       </div>
       <p class="total-points">これまでの合計ポイント：<strong id="stat-total-points">0 pt</strong></p>
+      <div class="title-box">
+        <p class="title-now"><span class="medal" aria-hidden="true">🏅</span>称号：<span id="title-name"></span></p>
+        <p class="title-next" id="title-next"></p>
+        <div class="title-progress" role="progressbar" aria-label="次の称号までの進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="title-progress">
+          <div class="title-progress-bar" id="title-progress-bar"></div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -248,6 +285,7 @@
   <!-- 結果 -->
   <section id="screen-result" class="screen" aria-label="結果">
     <div class="card result-score">
+      <p class="result-award" id="result-award" aria-hidden="true"></p>
       <div class="big"><span id="result-score-num">0</span><span class="of"> / 10 問正解</span></div>
       <p class="result-msg" id="result-msg"></p>
       <p class="result-meta" id="result-meta"></p>
@@ -284,6 +322,57 @@ var LANGS = [
   { id:"en", label:"English" }
 ];
 var EXP_INDEX = { ja:0, vi:1, zh:2, en:3 };
+
+/* レベルごとの色（バッジ・ボタン・クイズ画面のアクセント） */
+var LEVEL_COLORS = {
+  N5:{ main:"#2ea36b", bg:"#e2f6ec" },
+  N4:{ main:"#1479c9", bg:"#e3f1fb" },
+  N3:{ main:"#7b4fc9", bg:"#efe9fb" },
+  N2:{ main:"#e07b1f", bg:"#fdf0e0" },
+  N1:{ main:"#d64545", bg:"#fdecec" }
+};
+function applyLevelColor(levelId){
+  var c = LEVEL_COLORS[levelId] || LEVEL_COLORS.N4;
+  document.documentElement.style.setProperty("--accent", c.main);
+  document.documentElement.style.setProperty("--accent-bg", c.bg);
+}
+
+/* ポイントに応じた称号（合計ポイントで決まる） */
+var TITLES = [
+  { points:0,   name:"はじめの一歩" },
+  { points:10,  name:"コツコツ学習者" },
+  { points:30,  name:"努力家" },
+  { points:50,  name:"勉強熱心" },
+  { points:100, name:"がんばり屋" },
+  { points:200, name:"日本語チャレンジャー" },
+  { points:300, name:"日本語マスター" },
+  { points:500, name:"日本語名人" }
+];
+function currentTitle(totalPoints){
+  var now = TITLES[0], next = null;
+  for(var i=0;i<TITLES.length;i++){
+    if(totalPoints >= TITLES[i].points) now = TITLES[i];
+    else { next = TITLES[i]; break; }
+  }
+  return { now:now, next:next };
+}
+function renderTitle(){
+  var t = currentTitle(state.totalPoints);
+  el("title-name").textContent = t.now.name;
+  if(t.next){
+    var remain = t.next.points - state.totalPoints;
+    el("title-next").textContent =
+      "次の称号「" + t.next.name + "」まで あと " + remain + " pt";
+    var span = t.next.points - t.now.points;
+    var pct = span > 0 ? Math.round((state.totalPoints - t.now.points) / span * 100) : 100;
+    el("title-progress-bar").style.width = pct + "%";
+    el("title-progress").setAttribute("aria-valuenow", pct);
+  }else{
+    el("title-next").textContent = "最高の称号です。すばらしい！";
+    el("title-progress-bar").style.width = "100%";
+    el("title-progress").setAttribute("aria-valuenow", 100);
+  }
+}
 
 var QUESTIONS = {
 N5: [
@@ -506,6 +595,7 @@ function renderHome(){
   }
   el("stat-points").textContent = m.points;
   el("stat-total-points").textContent = state.totalPoints + " pt";
+  renderTitle();
   renderLangs();
   renderLevels();
 }
@@ -535,7 +625,7 @@ function renderLevels(){
   LEVELS.forEach(function(level){
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "level-btn";
+    btn.className = "level-btn lb-" + level.id;
     var best = state.best[level.id];
     btn.innerHTML =
       '<span class="level-badge lv-' + level.id + '">' + level.id + '</span>' +
@@ -556,6 +646,7 @@ function levelInfo(id){
 }
 function openIntro(levelId){
   currentLevel = levelId;
+  applyLevelColor(levelId);
   var badge = el("intro-badge");
   badge.textContent = levelId;
   badge.className = "intro-badge lv-" + levelId;
@@ -577,6 +668,7 @@ function startQuiz(){
     streak: 0,
     answers: [] /* {q, chosen, correct} */
   };
+  applyLevelColor(currentLevel);
   var badge = el("quiz-level");
   badge.textContent = currentLevel;
   badge.className = "quiz-level lv-" + currentLevel;
@@ -660,6 +752,7 @@ function answer(chosen){
   el("quiz-progress").setAttribute("aria-valuenow", quiz.index + 1);
   el("quiz-progress-bar").style.width = ((quiz.index + 1) / questions.length * 100) + "%";
 
+  if(isCorrect) launchConfetti();
   var fb = el("quiz-feedback");
   fb.className = "feedback show " + (isCorrect ? "ok" : "ng");
   el("feedback-verdict").textContent = isCorrect ? "正解です！" : "不正解です";
@@ -674,6 +767,61 @@ function answer(chosen){
   next.focus();
 }
 
+/* ---------- 紙吹雪（正解時の演出） ---------- */
+var confettiAnim = null;
+function launchConfetti(){
+  try{
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var old = document.getElementById("confetti-canvas");
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    if(confettiAnim) cancelAnimationFrame(confettiAnim);
+    var canvas = document.createElement("canvas");
+    canvas.id = "confetti-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+    var ctx = canvas.getContext("2d");
+    var w = canvas.width = window.innerWidth;
+    var h = canvas.height = window.innerHeight;
+    var colors = ["#2ea36b","#1479c9","#7b4fc9","#e07b1f","#d64545","#f5b921"];
+    var pieces = [];
+    for(var i=0;i<45;i++){
+      pieces.push({
+        x: Math.random() * w,
+        y: -20 - Math.random() * h * 0.35,
+        size: 6 + Math.random() * 6,
+        color: colors[i % colors.length],
+        vy: 2.2 + Math.random() * 2.4,
+        vx: -1.2 + Math.random() * 2.4,
+        rot: Math.random() * Math.PI,
+        vr: -0.12 + Math.random() * 0.24
+      });
+    }
+    var start = null;
+    function frame(ts){
+      if(!start) start = ts;
+      var elapsed = ts - start;
+      ctx.clearRect(0, 0, w, h);
+      pieces.forEach(function(pc){
+        pc.y += pc.vy; pc.x += pc.vx; pc.rot += pc.vr;
+        ctx.save();
+        ctx.translate(pc.x, pc.y);
+        ctx.rotate(pc.rot);
+        ctx.fillStyle = pc.color;
+        ctx.globalAlpha = elapsed > 700 ? Math.max(0, 1 - (elapsed - 700) / 400) : 1;
+        ctx.fillRect(-pc.size / 2, -pc.size / 4, pc.size, pc.size / 2);
+        ctx.restore();
+      });
+      if(elapsed < 1100){
+        confettiAnim = requestAnimationFrame(frame);
+      }else{
+        if(canvas.parentNode) canvas.parentNode.removeChild(canvas);
+        confettiAnim = null;
+      }
+    }
+    confettiAnim = requestAnimationFrame(frame);
+  }catch(e){ /* 演出が失敗してもクイズは続ける */ }
+}
+
 /* ---------- 結果 ---------- */
 function showResult(){
   var total = QUESTIONS[quiz.level].length;
@@ -683,6 +831,10 @@ function showResult(){
     state.best[quiz.level] = quiz.score;
     saveState();
   }
+  el("result-award").textContent =
+    quiz.score === total ? "🏆" :
+    quiz.score >= 8 ? "💮" :
+    quiz.score >= 5 ? "⭐" : "🌱";
   el("result-score-num").textContent = quiz.score;
   el("result-msg").textContent =
     quiz.score === total ? "全問正解です。すばらしい！" :
@@ -691,7 +843,8 @@ function showResult(){
     "復習して、もう一度挑戦しましょう。";
   el("result-meta").textContent =
     quiz.level + "　獲得ポイント：" + quiz.score + " pt　ベストスコア：" +
-    state.best[quiz.level] + " / " + total + (isNewBest && typeof prevBest === "number" ? "（ベスト更新！）" : "");
+    state.best[quiz.level] + " / " + total + (isNewBest && typeof prevBest === "number" ? "（ベスト更新！）" : "") +
+    "　称号：" + currentTitle(state.totalPoints).now.name;
 
   var box = el("review-list");
   box.innerHTML = "";
