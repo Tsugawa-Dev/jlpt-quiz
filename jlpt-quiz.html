@@ -105,8 +105,8 @@
     font-size:1.15rem; font-weight:800; padding:14px;
   }
   .primary-btn:active{ background:var(--blue-dark); }
-  #intro-start, #quiz-next{ background:var(--accent); }
-  #intro-start:active, #quiz-next:active{ filter:brightness(.88); }
+  #intro-start, #quiz-next, #lesson-start, #lesson-quiz-next{ background:var(--accent); }
+  #intro-start:active, #quiz-next:active, #lesson-start:active, #lesson-quiz-next:active{ filter:brightness(.88); }
   .primary-btn[hidden]{ display:none; }
   .secondary-btn{
     display:block; width:100%; min-height:56px; margin-top:12px;
@@ -305,8 +305,8 @@
 
     <div id="panel-lesson" hidden>
       <div class="card">
-        <h2>レッスン（読んで勉強する）</h2>
-        <p class="lang-note" style="margin:0 0 12px">勉強したいものを選んでください。</p>
+        <h2>レッスン</h2>
+        <p class="lang-note" style="margin:0 0 12px">勉強したいものを選んでください。問題に答えて勉強します。</p>
         <div class="levels" id="lesson-category-list"></div>
       </div>
     </div>
@@ -375,25 +375,55 @@
   </section>
 
 
-  <!-- レッスンのカテゴリ詳細 -->
-  <section id="screen-lesson-category" class="screen" aria-label="レッスンのカテゴリ">
-    <button type="button" class="back-btn" id="lesson-category-back">← カテゴリ一覧へ戻る</button>
-    <div class="card">
-      <h2 id="lesson-category-title" style="font-size:1.25rem;margin-top:0"></h2>
-      <p class="lang-note" style="margin:0 0 12px">レベルを選んでください。読むだけです。ポイントは増えません。</p>
-      <div class="levels" id="lesson-list"></div>
+  <!-- レッスンの説明 -->
+  <section id="screen-lesson-intro" class="screen" aria-label="レッスンの説明">
+    <button type="button" class="back-btn" id="lesson-intro-back">← カテゴリ一覧へ戻る</button>
+    <div class="card intro-card">
+      <div class="intro-badge" id="lesson-intro-icon" aria-hidden="true">🚲</div>
+      <h2 id="lesson-intro-title" style="font-size:1.25rem;margin:0 0 8px"></h2>
+      <p class="intro-desc" id="lesson-intro-desc"></p>
+      <p class="intro-meta" id="lesson-intro-meta"></p>
+      <p class="intro-meta">問題は日本語です。答えの説明は、あなたの国の言葉で出ます。</p>
+      <button type="button" class="primary-btn" id="lesson-start">始める</button>
     </div>
   </section>
 
-  <!-- レッスン -->
-  <section id="screen-lesson" class="screen" aria-label="レッスン">
-    <button type="button" class="back-btn" id="lesson-back">← レッスン一覧へ戻る</button>
-    <div class="card">
-      <div class="intro-badge" id="lesson-badge">N5</div>
-      <h2 id="lesson-title" style="text-align:center;font-size:1.25rem"></h2>
-      <div id="lesson-points"></div>
+  <!-- レッスンの問題（選択式） -->
+  <section id="screen-lesson-quiz" class="screen" aria-label="レッスンの問題">
+    <button type="button" class="back-btn" id="lesson-quiz-back">← カテゴリ一覧へ戻る</button>
+    <div class="quiz-head">
+      <span class="quiz-level" id="lesson-quiz-name">レッスン</span>
+      <span class="quiz-count" id="lesson-quiz-count">1 / 10</span>
+      <span class="streak" id="lesson-quiz-streak"></span>
     </div>
-    <button type="button" class="secondary-btn" id="lesson-home">ホームへ戻る</button>
+    <div class="progress" role="progressbar" aria-label="進み具合" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="lesson-quiz-progress">
+      <div class="progress-bar" id="lesson-quiz-progress-bar"></div>
+    </div>
+    <p class="question" id="lesson-quiz-question"></p>
+    <div class="options" id="lesson-quiz-options"></div>
+    <div class="feedback" id="lesson-quiz-feedback" aria-live="polite">
+      <p class="verdict"><span id="lesson-feedback-verdict"></span><span class="point" id="lesson-feedback-point"></span></p>
+      <p class="exp-label">説明</p>
+      <p class="exp" id="lesson-feedback-exp"></p>
+    </div>
+    <button type="button" class="primary-btn" id="lesson-quiz-next" hidden>次の問題へ</button>
+  </section>
+
+  <!-- レッスンの結果 -->
+  <section id="screen-lesson-result" class="screen" aria-label="レッスンの結果">
+    <button type="button" class="back-btn" id="lesson-result-back">← カテゴリ一覧へ戻る</button>
+    <div class="card result-score">
+      <p class="result-award" id="lesson-result-award" aria-hidden="true"></p>
+      <div class="big"><span id="lesson-result-score-num">0</span><span class="of" id="lesson-result-of"> / 10 問正解</span></div>
+      <p class="result-msg" id="lesson-result-msg"></p>
+      <p class="result-meta" id="lesson-result-meta"></p>
+    </div>
+    <div class="card">
+      <h2>間違えた問題をもう一度見る</h2>
+      <div id="lesson-review-list"></div>
+    </div>
+    <button type="button" class="primary-btn" id="lesson-result-retry">もう一度やる</button>
+    <button type="button" class="secondary-btn" id="lesson-result-list">カテゴリ一覧へ戻る</button>
   </section>
 </main>
 
@@ -607,222 +637,112 @@ N1: [
 };
 
 
-/* レッスン（別枠・試し版）：日本の自転車のルール。N5〜N1ごとに1レッスン。
-   points の各行は [日本語, ベトナム語, ミャンマー語, 中国語, 英語, ネパール語, モンゴル語] */
-var LESSONS = {
- "N5": {
-  "title": "じてんしゃの ルール",
-  "points": [
-   [
-    "じてんしゃは、みちの ひだりがわを はしります。みぎがわは はしりません。",
-    "Xe đạp đi ở phía bên trái của đường. Không đi ở phía bên phải.",
-    "စက်ဘီးကို လမ်းရဲ့ ဘယ်ဘက်က စီးရပါတယ်။ ညာဘက်က မစီးရပါဘူး။",
-    "自行车靠道路左侧行驶。不要靠右侧行驶。",
-    "Ride your bicycle on the left side of the road. Do not ride on the right side.",
-    "साइकल बाटोको बायाँतिर चलाउनुहोस्। दायाँतिर नचलाउनुहोस्।",
-    "Дугуйг замын зүүн талаар унана. Баруун талаар унаж болохгүй."
-   ],
-   [
-    "あかい しんごうでは とまります。あおい しんごうで すすみます。",
-    "Đèn đỏ thì dừng lại. Đèn xanh thì đi tiếp.",
-    "အနီရောင် မီးပွိုင့်မှာ ရပ်ရပါတယ်။ အစိမ်းရောင်မှာ ဆက်သွားရပါတယ်။",
-    "红灯时停下。绿灯时前进。",
-    "Stop at a red light. Go when the light is green.",
-    "रातो बत्तीमा रोक्नुहोस्। हरियो बत्तीमा अगाडि बढ्नुहोस्।",
-    "Улаан гэрэлд зогсоно. Ногоон гэрэлд явна."
-   ],
-   [
-    "「とまれ」の ひょうしきでは、かならず とまります。",
-    "Ở biển “Dừng lại” (tomare), nhất định phải dừng.",
-    "「止まれ」 (ရပ်ပါ) ဆိုင်းဘုတ်မှာ သေချာပေါက် ရပ်ရပါတယ်။",
-    "在“停”（止まれ）标志处，一定要停下。",
-    "At a “Stop” sign (tomare), always stop.",
-    "「止まれ」(रोक्नुहोस्) चिन्हमा अवश्य रोक्नुहोस्।",
-    "「止まれ」 (Зогс) тэмдэг дээр заавал зогсоно."
-   ],
-   [
-    "よるは ライトを つけます。スマホを みながら のりません。",
-    "Ban đêm hãy bật đèn. Không vừa xem điện thoại vừa đi xe.",
-    "ညအချိန်မှာ မီးဖွင့်ရပါတယ်။ ဖုန်းကြည့်ရင်း မစီးရပါဘူး။",
-    "晚上要开灯。不要一边看手机一边骑车。",
-    "Turn on your light at night. Do not look at your phone while riding.",
-    "राति बत्ती बाल्नुहोस्। फोन हेर्दै नचलाउनुहोस्।",
-    "Шөнө гэрлээ асаана. Утас харж явахгүй."
-   ]
-  ]
- },
- "N4": {
-  "title": "自転車のルール",
-  "points": [
-   [
-    "自転車は車道の左側を走ります。歩道を走るときは、歩く人を優先します。",
-    "Xe đạp đi ở phía trái của lòng đường. Khi đi trên vỉa hè, hãy ưu tiên người đi bộ.",
-    "စက်ဘီးကို ကားလမ်းရဲ့ ဘယ်ဘက်က စီးရပါတယ်။ လူသွားလမ်းမှာ စီးတဲ့အခါ လမ်းလျှောက်တဲ့သူကို ဦးစားပေးရပါတယ်။",
-    "自行车在车道的左侧行驶。在人行道上骑行时，要优先让行人。",
-    "Ride on the left side of the road. On the sidewalk, give priority to people walking.",
-    "साइकल सडकको बायाँतिर चलाउनुहोस्। फुटपाथमा चलाउँदा पैदलयात्रीलाई प्राथमिकता दिनुहोस्।",
-    "Дугуйг замын зүүн талаар унана. Явган хүний замаар явахдаа явган хүнд давуу эрх олгоно."
-   ],
-   [
-    "交差点では信号を守り、曲がる前に後ろを確認します。",
-    "Ở ngã tư, hãy tuân thủ đèn tín hiệu và kiểm tra phía sau trước khi rẽ.",
-    "လမ်းဆုံမှာ မီးပွိုင့်ကို လိုက်နာပြီး ကွေ့ခင်မှာ နောက်ဘက်ကို စစ်ဆေးရပါတယ်။",
-    "在路口要遵守信号，转弯前要确认后方。",
-    "At intersections, follow the traffic light and check behind you before turning.",
-    "चोकमा बत्तीको नियम मान्नुहोस् र मोडिनुअघि पछाडि हेर्नुहोस्।",
-    "Уулзварт гэрлэн дохиог дагаж, эргэхээсээ өмнө ардаа шалгана."
-   ],
-   [
-    "一時停止の標識がある場所では、必ず止まって安全を確認します。",
-    "Ở nơi có biển dừng tạm thời, nhất định phải dừng và kiểm tra an toàn.",
-    "ခဏရပ်ရမယ့် ဆိုင်းဘုတ် ရှိတဲ့နေရာမှာ သေချာပေါက် ရပ်ပြီး လုံခြုံမှုကို စစ်ဆေးရပါတယ်။",
-    "在有临时停车标志的地方，一定要停下并确认安全。",
-    "Where there is a stop sign, always stop and check that it is safe.",
-    "रोक्ने चिन्ह भएको ठाउँमा अवश्य रोकिएर सुरक्षा जाँच गर्नुहोस्।",
-    "Зогсох тэмдэг байгаа газарт заавал зогсож, аюулгүй байдлыг шалгана."
-   ],
-   [
-    "夜はライトをつけ、携帯電話を使いながら運転してはいけません。",
-    "Ban đêm hãy bật đèn và không được vừa dùng điện thoại vừa lái xe.",
-    "ညအချိန်မှာ မီးဖွင့်ရပြီး ဖုန်းသုံးရင်း မောင်းနှင်လို့ မရပါဘူး။",
-    "晚上要开灯，不能一边使用手机一边骑车。",
-    "At night, turn on your light, and do not ride while using your phone.",
-    "राति बत्ती बाल्नुहोस्, फोन प्रयोग गर्दै चलाउनु हुँदैन।",
-    "Шөнө гэрлээ асааж, утас хэрэглэж явахыг хориглоно."
-   ]
-  ]
- },
- "N3": {
-  "title": "自転車の交通ルール",
-  "points": [
-   [
-    "自転車は原則として車道の左側を通行し、歩道では歩行者を優先して徐行します。",
-    "Về nguyên tắc, xe đạp đi ở phía trái lòng đường; trên vỉa hè, ưu tiên người đi bộ và đi chậm.",
-    "စက်ဘီးကို အခြေခံအားဖြင့် ကားလမ်းရဲ့ ဘယ်ဘက်က သွားရပြီး လူသွားလမ်းမှာတော့ လမ်းလျှောက်တဲ့သူကို ဦးစားပေးပြီး ဖြည်းဖြည်းသွားရပါတယ်။",
-    "自行车原则上在车道左侧通行，在人行道上要优先行人并慢行。",
-    "In principle, bicycles travel on the left side of the road; on sidewalks, give priority to pedestrians and ride slowly.",
-    "साइकल सिद्धान्ततः सडकको बायाँतिर चलाउनुपर्छ; फुटपाथमा पैदलयात्रीलाई प्राथमिकता दिएर बिस्तारै चलाउनुहोस्।",
-    "Дугуй зарчмын хувьд замын зүүн талаар явж, явган хүний замд явган хүнд давуу эрх олгон удаан явна."
-   ],
-   [
-    "信号のない交差点では、一時停止をして左右の安全を確認してから進みます。",
-    "Ở ngã tư không có đèn tín hiệu, hãy dừng lại, kiểm tra an toàn hai bên rồi mới đi tiếp.",
-    "မီးပွိုင့်မရှိတဲ့ လမ်းဆုံမှာ ခဏရပ်ပြီး ဘယ်ညာ လုံခြုံမှုကို စစ်ဆေးပြီးမှ ဆက်သွားရပါတယ်။",
-    "在没有信号灯的路口，要先停下，确认左右安全后再前进。",
-    "At an intersection without a traffic light, stop first and check both sides before proceeding.",
-    "बत्ती नभएको चोकमा पहिले रोकिएर दायाँबायाँ सुरक्षा जाँच गरेर मात्र अगाडि बढ्नुहोस्।",
-    "Гэрлэн дохиогүй уулзварт эхлээд зогсож, хоёр талын аюулгүй байдлыг шалгасны дараа явна."
-   ],
-   [
-    "イヤホンやスマートフォンを使いながらの運転は、周囲の音や危険に気づきにくくなるため避けましょう。",
-    "Vừa đeo tai nghe hoặc dùng điện thoại vừa lái xe sẽ khó nhận ra âm thanh và nguy hiểm xung quanh, vì vậy hãy tránh.",
-    "နားကြပ် ဒါမှမဟုတ် ဖုန်းသုံးရင်း မောင်းနှင်တာက ပတ်ဝန်းကျင်က အသံနဲ့ အန္တရာယ်ကို သတိမထားမိနိုင်တာမို့ ရှောင်ရပါမယ်။",
-    "戴耳机或使用手机骑车时，不容易注意到周围的声音和危险，所以要避免。",
-    "Riding while using earphones or a smartphone makes it hard to notice sounds and danger around you, so avoid it.",
-    "इयरफोन वा फोन प्रयोग गर्दै चलाउँदा वरपरको आवाज र खतरा थाहा पाउन गाह्रो हुन्छ, त्यसैले नगर्नुहोस्।",
-    "Чихэвч эсвэл ухаалаг утас хэрэглэж явах нь орчны дуу чимээ, аюулыг анзаарахад хэцүү болгодог тул зайлсхий."
-   ],
-   [
-    "雨の日は路面が滑りやすいので、速度を落とし、ブレーキを早めにかけます。",
-    "Ngày mưa mặt đường dễ trơn, vì vậy hãy giảm tốc độ và phanh sớm hơn.",
-    "မိုးရွာတဲ့နေ့မှာ လမ်းမျက်နှာပြင် ချောလွယ်တာမို့ အရှိန်လျှော့ပြီး ဘရိတ်ကို စောစော နင်းရပါတယ်။",
-    "雨天路面容易打滑，所以要降低速度，提前刹车。",
-    "On rainy days the road is slippery, so slow down and brake earlier.",
-    "पानी परेको दिन बाटो चिप्लो हुन्छ, त्यसैले गति घटाएर छिटो ब्रेक लगाउनुहोस्।",
-    "Бороотой өдөр зам халтиргаатай тул хурдаа багасгаж, эрт тоормослоно."
-   ]
-  ]
- },
- "N2": {
-  "title": "自転車の通行ルール",
-  "points": [
-   [
-    "自転車は軽車両として扱われ、原則として車道の左側を通行しなければならない。歩道を通行できる場合でも、歩行者の通行を妨げてはならない。",
-    "Xe đạp được coi là phương tiện nhẹ và về nguyên tắc phải đi ở phía trái lòng đường. Ngay cả khi được đi trên vỉa hè, cũng không được cản trở người đi bộ.",
-    "စက်ဘီးကို ယာဉ်ငယ်အဖြစ် သတ်မှတ်ပြီး အခြေခံအားဖြင့် ကားလမ်းရဲ့ ဘယ်ဘက်က သွားရပါမယ်။ လူသွားလမ်းမှာ သွားခွင့်ရှိရင်တောင် လမ်းလျှောက်တဲ့သူကို အနှောင့်အယှက် မပေးရပါဘူး။",
-    "自行车被视为轻型车辆，原则上必须在车道左侧通行。即使可以在人行道上通行，也不得妨碍行人。",
-    "Bicycles are treated as light vehicles and must in principle travel on the left side of the road. Even where sidewalk riding is allowed, you must not obstruct pedestrians.",
-    "साइकललाई हल्का सवारी मानिन्छ र सिद्धान्ततः सडकको बायाँतिर चलाउनुपर्छ। फुटपाथमा चलाउन पाइने भए पनि पैदलयात्रीलाई बाधा पुर्‍याउनु हुँदैन।",
-    "Дугуйг хөнгөн тээврийн хэрэгсэл гэж үзэж, зарчмын хувьд замын зүүн талаар явах ёстой. Явган хүний замаар явах боломжтой байсан ч явган хүнд саад болохгүй."
-   ],
-   [
-    "一時停止の標識がある交差点では停止線の手前で止まり、左右から来る車両や歩行者の安全を確認する必要がある。",
-    "Ở ngã tư có biển dừng tạm thời, cần dừng trước vạch dừng và kiểm tra an toàn của xe cộ, người đi bộ từ hai phía.",
-    "ခဏရပ်ရမယ့် ဆိုင်းဘုတ် ရှိတဲ့ လမ်းဆုံမှာ ရပ်မျဉ်းရဲ့ အရှေ့မှာ ရပ်ပြီး ဘယ်ညာက လာတဲ့ ယာဉ်နဲ့ လမ်းလျှောက်တဲ့သူတွေရဲ့ လုံခြုံမှုကို စစ်ဆေးဖို့ လိုအပ်ပါတယ်။",
-    "在有临时停车标志的路口，需要在停止线前停下，确认左右来车和行人的安全。",
-    "At an intersection with a stop sign, you must stop before the stop line and check for vehicles and pedestrians coming from both sides.",
-    "रोक्ने चिन्ह भएको चोकमा रोक्ने रेखाअगाडि रोकिएर दायाँबायाँबाट आउने सवारी र पैदलयात्रीको सुरक्षा जाँच गर्नुपर्छ।",
-    "Зогсох тэмдэгтэй уулзварт зогсох шугамын өмнө зогсож, хоёр талаас ирэх тээврийн хэрэгсэл, явган хүний аюулгүй байдлыг шалгах шаардлагатай."
-   ],
-   [
-    "携帯電話を手に持って通話したり画面を見たりしながらの運転は禁止されており、事故の原因となる。",
-    "Cầm điện thoại để gọi hoặc nhìn màn hình khi lái xe bị cấm và là nguyên nhân gây tai nạn.",
-    "ဖုန်းကို လက်နဲ့ကိုင်ပြီး ပြောတာ ဒါမှမဟုတ် မျက်နှာပြင်ကို ကြည့်ရင်း မောင်းနှင်တာကို တားမြစ်ထားပြီး မတော်တဆမှု ဖြစ်စေနိုင်ပါတယ်။",
-    "手持手机通话或看屏幕骑车是被禁止的，会成为事故的原因。",
-    "Holding a phone to talk or look at the screen while riding is prohibited and causes accidents.",
-    "फोन हातमा लिएर कुरा गर्दै वा स्क्रिन हेर्दै चलाउन निषेध छ र यसले दुर्घटना निम्त्याउँछ।",
-    "Утсыг гартаа барьж ярих эсвэл дэлгэц харах нь хориотой бөгөөд ослын шалтгаан болдог."
-   ],
-   [
-    "夜間は前照灯を点灯し、反射材などを活用して、ドライバーから見えやすいようにすることが重要である。",
-    "Ban đêm, việc bật đèn pha và sử dụng vật liệu phản quang để tài xế dễ nhìn thấy là rất quan trọng.",
-    "ညအချိန်မှာ ရှေ့မီးဖွင့်ပြီး အလင်းပြန်ပစ္စည်းတွေကို သုံးကာ ယာဉ်မောင်းသူ မြင်လွယ်အောင် လုပ်ဖို့ အရေးကြီးပါတယ်။",
-    "夜间开前照灯，并利用反光材料，让司机容易看到自己，这一点很重要。",
-    "At night, it is important to turn on your headlight and use reflective materials so drivers can see you easily.",
-    "राति अगाडिको बत्ती बालेर रिफ्लेक्टर प्रयोग गरी चालकले सजिलै देख्ने बनाउनु महत्त्वपूर्ण छ।",
-    "Шөнө урд гэрлээ асааж, цацруулагч хэрэглэн жолоочид харагдахуйц байх нь чухал."
-   ]
-  ]
- },
- "N1": {
-  "title": "自転車の交通法規と安全運転",
-  "points": [
-   [
-    "自転車は道路交通法上「軽車両」に位置づけられ、車道通行が原則とされる。歩道を通行する際は歩行者優先が徹底されなければならない。",
-    "Theo Luật Giao thông đường bộ, xe đạp được xếp là “phương tiện nhẹ” và nguyên tắc là đi trên lòng đường. Khi đi trên vỉa hè, phải triệt để ưu tiên người đi bộ.",
-    "စက်ဘီးကို လမ်းပို့ဆောင်ရေး ဥပဒေအရ 「軽車両」 (ယာဉ်ငယ်) အဖြစ် သတ်မှတ်ပြီး ကားလမ်းမှာ သွားတာက အခြေခံဖြစ်ပါတယ်။ လူသွားလမ်းမှာ သွားတဲ့အခါ လမ်းလျှောက်တဲ့သူကို ဦးစားပေးတာကို သေချာပေါက် လိုက်နာရပါမယ်။",
-    "自行车在道路交通法上被定位为“轻型车辆”，原则上在车道通行。在人行道上通行时，必须彻底优先行人。",
-    "Under the Road Traffic Act, bicycles are classified as “light vehicles,” and riding on the road is the rule. On sidewalks, pedestrian priority must be strictly observed.",
-    "साइकल सडक यातायात ऐनअनुसार 'हल्का सवारी' हो र सडकमा चलाउनु सिद्धान्त हो। फुटपाथमा चलाउँदा पैदलयात्रीलाई प्राथमिकता दिनैपर्छ।",
-    "Дугуй нь Замын хөдөлгөөний тухай хуулиар 'хөнгөн тээврийн хэрэгсэл' гэж тодорхойлогдож, замаар явах нь зарчим юм. Явган хүний замаар явахдаа явган хүнд давуу эрх олгохыг чанд баримтална."
-   ],
-   [
-    "一時停止義務のある場所で停止を怠ると、見通しの悪い交差点での出会い頭事故を招くおそれがある。",
-    "Nếu không dừng ở nơi có nghĩa vụ dừng tạm thời, có thể gây ra tai nạn va chạm trực diện ở ngã tư khuất tầm nhìn.",
-    "ခဏရပ်ရမယ့် တာဝန်ရှိတဲ့နေရာမှာ မရပ်ရင် မြင်ကွင်းမကောင်းတဲ့ လမ်းဆုံမှာ ထိပ်တိုက် မတော်တဆမှု ဖြစ်နိုင်ပါတယ်။",
-    "在有临时停车义务的地方不停车，可能会在视线不好的路口引发正面碰撞事故。",
-    "Failing to stop where stopping is required can lead to head-on collisions at intersections with poor visibility.",
-    "रोक्नुपर्ने ठाउँमा नरोकिएमा देख्न गाह्रो चोकमा आमनेसामने दुर्घटना हुन सक्छ।",
-    "Зогсох үүрэгтэй газарт зогсохгүй байх нь харагдац муутай уулзварт мөргөлдөх осолд хүргэж болзошгүй."
-   ],
-   [
-    "運転中の携帯電話使用は注意力の低下を招き、重大事故につながりかねないため、厳に慎むべきである。",
-    "Sử dụng điện thoại khi lái xe làm giảm sự tập trung và có thể dẫn đến tai nạn nghiêm trọng, vì vậy phải tuyệt đối tránh.",
-    "မောင်းနှင်နေချိန်မှာ ဖုန်းသုံးတာက အာရုံစိုက်မှု ကျဆင်းစေပြီး ကြီးမားတဲ့ မတော်တဆမှုကို ဖြစ်စေနိုင်တာမို့ လုံးဝ ရှောင်ရပါမယ်။",
-    "骑车时使用手机会使注意力下降，可能导致重大事故，因此必须严格避免。",
-    "Using a phone while riding reduces attention and can lead to a serious accident, so it must be strictly avoided.",
-    "चलाउँदै फोन प्रयोग गर्दा ध्यान घट्छ र ठूलो दुर्घटना हुन सक्छ, त्यसैले कडाइका साथ नगर्नुहोस्।",
-    "Явж байхдаа утас хэрэглэх нь анхаарал сулруулж, ноцтой осолд хүргэж болзошгүй тул хатуу зайлсхийх хэрэгтэй."
-   ],
-   [
-    "夜間や悪天候時には視認性が低下するため、灯火の点灯に加え、反射材の着用など自らを目立たせる工夫が求められる。",
-    "Ban đêm hoặc thời tiết xấu, khả năng nhìn thấy giảm xuống, vì vậy ngoài bật đèn, cần đeo vật liệu phản quang để làm cho bản thân dễ nhận thấy.",
-    "ညအချိန် ဒါမှမဟုတ် ရာသီဥတု ဆိုးတဲ့အခါ မြင်ရမှု ကျဆင်းတာမို့ မီးဖွင့်တဲ့အပြင် အလင်းပြန်ပစ္စည်း ဝတ်ဆင်တာလို ကိုယ့်ကို ထင်ရှားစေတဲ့ နည်းလမ်းတွေ လိုအပ်ပါတယ်။",
-    "夜间或恶劣天气时能见度降低，因此除了开灯，还需要佩戴反光材料等让自己显眼的措施。",
-    "At night or in bad weather, visibility drops, so in addition to turning on lights, measures such as wearing reflective materials to make yourself visible are needed.",
-    "राति वा खराब मौसममा देखिने क्षमता घट्छ, त्यसैले बत्ती बाल्नुका साथै रिफ्लेक्टर लगाउने जस्ता आफूलाई देखिने बनाउने उपाय चाहिन्छ।",
-    "Шөнө эсвэл муу цаг агаарт харагдах байдал буурдаг тул гэрэл асаахаас гадна цацруулагч зүүх зэргээр өөрийгөө харагдахуйц болгох арга хэмжээ шаардлагатай."
-   ]
-  ]
- }
-};
-/* レッスンのカテゴリ。今後カテゴリを増やすときは、この一覧に足す。
-   lessons はレベル（N5〜N1）ごとのレッスン。 */
+/* レッスン：カテゴリの中にレッスン（選択式の問題）を持つ。
+   今後カテゴリやレッスンを増やすときは、この一覧に足す。
+   q: 問題 / o: 選択肢 / a: 正解の番号(0〜3)
+   e: 説明 [日本語, ベトナム語, 中国語, 英語, ミャンマー語, ネパール語, モンゴル語] */
 var LESSON_CATEGORIES = [
-  { id:"bicycle", icon:"🚲", name:"自転車のルール",
-    desc:"日本の自転車のルールです", lessons:LESSONS }
+  { id:"bicycle", icon:"🚲", name:"自転車（じてんしゃ）のルール",
+    desc:"日本の自転車のルールを勉強します",
+    lessons:[
+      { id:"bicycle-basic", title:"自転車（じてんしゃ）のルール",
+        desc:"日本の自転車のルールです。安全に乗るために、大事なことを勉強します。",
+        questions:[
+ { q:"日本では、自転車（じてんしゃ）は道（みち）のどちら側（がわ）を走（はし）りますか。",
+   o:["右側（みぎがわ）","左側（ひだりがわ）","真（ま）ん中（なか）","どちらでもいい"], a:1,
+   e:["自転車は道の左側を走ります。右側を走ると危ないです。",
+      "Xe đạp đi ở phía bên trái của đường. Đi bên phải rất nguy hiểm.",
+      "自行车靠道路左侧行驶。靠右侧行驶很危险。",
+      "Ride on the left side of the road. Riding on the right is dangerous.",
+      "စက်ဘီးကို လမ်းရဲ့ ဘယ်ဘက်က စီးရပါတယ်။ ညာဘက်က စီးရင် အန္တရာယ်ရှိပါတယ်။",
+      "साइकल बाटोको बायाँतिर चलाउनुपर्छ। दायाँतिर चलाउनु खतरनाक छ।",
+      "Дугуйг замын зүүн талаар унана. Баруун талаар унах нь аюултай."] },
+ { q:"信号（しんごう）が赤（あか）のとき、どうしますか。",
+   o:["そのまま行（い）く","速（はや）く走（はし）る","止（と）まる","曲（ま）がる"], a:2,
+   e:["赤い信号では止まります。青になってから進みます。",
+      "Đèn đỏ thì dừng lại. Đèn xanh mới đi tiếp.",
+      "红灯时停下。变绿灯后再前进。",
+      "Stop at a red light. Go when it turns green.",
+      "အနီရောင် မီးပွိုင့်မှာ ရပ်ရပါတယ်။ အစိမ်းရောင် ဖြစ်မှ ဆက်သွားရပါတယ်။",
+      "रातो बत्तीमा रोक्नुपर्छ। हरियो भएपछि मात्र अगाडि बढ्नुहोस्।",
+      "Улаан гэрэлд зогсоно. Ногоон болсны дараа явна."] },
+ { q:"「止（と）まれ」の標識（ひょうしき）がある場所（ばしょ）では、どうしますか。",
+   o:["必（かなら）ず止（と）まって、右（みぎ）と左（ひだり）を見る","ゆっくり行（い）く","止（と）まらないで曲（ま）がる","ベルを鳴（な）らして行（い）く"], a:0,
+   e:["「止まれ」では必ず止まります。右と左を見て、安全を確認します。",
+      "Ở biển “Dừng lại”, nhất định phải dừng. Nhìn phải và trái để kiểm tra an toàn.",
+      "在“停”标志处一定要停下。看左右，确认安全。",
+      "At a stop sign, always stop. Look right and left and check it is safe.",
+      "「止まれ」 ဆိုင်းဘုတ်မှာ သေချာပေါက် ရပ်ရပါတယ်။ ဘယ်ညာ ကြည့်ပြီး လုံခြုံမှု စစ်ဆေးရပါတယ်။",
+      "「止まれ」चिन्हमा अवश्य रोक्नुपर्छ। दायाँबायाँ हेरेर सुरक्षा जाँच गर्नुहोस्।",
+      "「止まれ」 тэмдэг дээр заавал зогсоно. Баруун зүүнээ харж аюулгүй байдлыг шалгана."] },
+ { q:"夜（よる）、自転車（じてんしゃ）に乗（の）るとき、どうしますか。",
+   o:["ライトをつけない","ライトをつける","速（はや）く走（はし）る","歩道（ほどう）だけ走（はし）る"], a:1,
+   e:["夜はライトをつけます。車の人があなたを見つけやすくなります。",
+      "Ban đêm hãy bật đèn. Người lái xe sẽ dễ nhìn thấy bạn hơn.",
+      "晚上要开灯。开车的人更容易看到你。",
+      "Turn on your light at night. Drivers can see you more easily.",
+      "ညအချိန်မှာ မီးဖွင့်ရပါတယ်။ ကားမောင်းသူက သင့်ကို မြင်လွယ်ပါတယ်။",
+      "राति बत्ती बाल्नुपर्छ। गाडी चालकले तपाईंलाई सजिलै देख्छ।",
+      "Шөнө гэрлээ асаана. Жолооч таныг амархан харна."] },
+ { q:"自転車（じてんしゃ）に乗（の）りながら、してはいけないことはどれですか。",
+   o:["前（まえ）を見る","ブレーキを使（つか）う","スマホを見る","ライトをつける"], a:2,
+   e:["スマホやイヤホンを使いながら乗ってはいけません。周りの音や危険に気づきません。",
+      "Không được vừa dùng điện thoại hoặc tai nghe vừa đi xe. Bạn sẽ không nhận ra âm thanh và nguy hiểm xung quanh.",
+      "不能一边使用手机或耳机一边骑车。会注意不到周围的声音和危险。",
+      "Do not ride while using a phone or earphones. You will not notice sounds and danger around you.",
+      "ဖုန်း ဒါမှမဟုတ် နားကြပ် သုံးရင်း မစီးရပါဘူး။ ပတ်ဝန်းကျင်က အသံနဲ့ အန္တရာယ်ကို သတိမထားမိပါဘူး။",
+      "फोन वा इयरफोन प्रयोग गर्दै चलाउनु हुँदैन। वरपरको आवाज र खतरा थाहा पाउनुहुन्न।",
+      "Утас эсвэл чихэвч хэрэглэж явахгүй. Орчны дуу чимээ, аюулыг анзаарахгүй."] },
+ { q:"歩道（ほどう）を走（はし）るとき、だれを優先（ゆうせん）しますか。",
+   o:["自転車（じてんしゃ）の人（ひと）","車（くるま）の人（ひと）","だれも優先（ゆうせん）しない","歩（ある）く人（ひと）"], a:3,
+   e:["歩道では歩く人を優先します。ゆっくり走り、危ないときは止まります。",
+      "Trên vỉa hè, hãy ưu tiên người đi bộ. Đi chậm và dừng lại khi nguy hiểm.",
+      "在人行道上要优先行人。慢行，危险时停下。",
+      "On the sidewalk, give priority to people walking. Ride slowly and stop if it is dangerous.",
+      "လူသွားလမ်းမှာ လမ်းလျှောက်တဲ့သူကို ဦးစားပေးရပါတယ်။ ဖြည်းဖြည်းစီးပြီး အန္တရာယ်ရှိရင် ရပ်ရပါတယ်။",
+      "फुटपाथमा पैदलयात्रीलाई प्राथमिकता दिनुहोस्। बिस्तारै चलाउनुहोस्, खतरनाक भए रोक्नुहोस्।",
+      "Явган хүний замд явган хүнд давуу эрх олгоно. Удаан явж, аюултай бол зогсоно."] },
+ { q:"交差点（こうさてん）を曲（ま）がる前（まえ）に、何（なに）をしますか。",
+   o:["後（うし）ろと周（まわ）りを見る","目（め）を閉（と）じる","スマホを見る","速（はや）く曲（ま）がる"], a:0,
+   e:["曲がる前に後ろと周りを見ます。車や歩く人がいないか確認します。",
+      "Trước khi rẽ ở ngã tư, hãy nhìn phía sau và xung quanh. Kiểm tra xem có xe hay người đi bộ không.",
+      "在路口转弯前，要看后面和周围。确认有没有车和行人。",
+      "Before turning at an intersection, look behind and around you. Check for cars and people walking.",
+      "လမ်းဆုံမှာ ကွေ့ခင်မှာ နောက်ဘက်နဲ့ ပတ်ဝန်းကျင်ကို ကြည့်ရပါတယ်။ ကားနဲ့ လမ်းလျှောက်တဲ့သူ ရှိမရှိ စစ်ဆေးရပါတယ်။",
+      "चोकमा मोडिनुअघि पछाडि र वरपर हेर्नुहोस्। गाडी र पैदलयात्री छ कि छैन जाँच गर्नुहोस्।",
+      "Уулзварт эргэхээсээ өмнө ард болон эргэн тойрноо харна. Машин, явган хүн байгаа эсэхийг шалгана."] },
+ { q:"雨（あめ）の日（ひ）は、どう走（はし）りますか。",
+   o:["いつもより速（はや）く","ゆっくり走（はし）って、早（はや）くブレーキをかける","片手（かたて）で走（はし）る","ライトを消（け）す"], a:1,
+   e:["雨の日は道が滑りやすいです。ゆっくり走り、早くブレーキをかけます。",
+      "Ngày mưa đường dễ trơn. Hãy đi chậm và phanh sớm.",
+      "雨天路面容易打滑。要慢行，提前刹车。",
+      "On rainy days the road is slippery. Ride slowly and brake early.",
+      "မိုးရွာတဲ့နေ့မှာ လမ်း ချောလွယ်ပါတယ်။ ဖြည်းဖြည်းစီးပြီး ဘရိတ်ကို စောစော နင်းရပါတယ်။",
+      "पानी परेको दिन बाटो चिप्लो हुन्छ। बिस्तारै चलाएर छिटो ब्रेक लगाउनुहोस्।",
+      "Бороотой өдөр зам халтиргаатай. Удаан явж, эрт тоормослоно."] },
+ { q:"してはいけないことはどれですか。",
+   o:["ヘルメットをかぶる","ライトをつける","傘（かさ）をさして乗（の）る","左側（ひだりがわ）を走（はし）る"], a:2,
+   e:["傘をさして乗ったり、二人で乗ったりしてはいけません。危ないです。",
+      "Không được vừa che ô vừa đi xe, hoặc chở hai người. Rất nguy hiểm.",
+      "不能撑伞骑车，也不能载人骑车。很危险。",
+      "Do not ride with an umbrella or carry another person. It is dangerous.",
+      "ထီးဆောင်းပြီး စီးတာ၊ နှစ်ယောက် စီးတာမျိုး မလုပ်ရပါဘူး။ အန္တရာယ်ရှိပါတယ်။",
+      "छाता ओढेर चलाउनु वा दुई जना चढ्नु हुँदैन। खतरनाक छ।",
+      "Шүхэр барьж явах, хоёр хүн сууж явахыг хориглоно. Аюултай."] },
+ { q:"自転車（じてんしゃ）を止（と）めるとき、どこに止（と）めますか。",
+   o:["駅（えき）の前（まえ）の道（みち）の真（ま）ん中（なか）","歩道（ほどう）の真（ま）ん中（なか）","交差点（こうさてん）の中（なか）","駐輪場（ちゅうりんじょう）"], a:3,
+   e:["自転車は駐輪場に止めます。道や歩道に止めると、歩く人のじゃまになります。",
+      "Hãy đỗ xe đạp ở bãi đỗ xe đạp. Đỗ trên đường hoặc vỉa hè sẽ cản trở người đi bộ.",
+      "自行车要停在停车场。停在路上或人行道上会妨碍行人。",
+      "Park your bicycle in a bicycle parking area. Parking on the road or sidewalk blocks people walking.",
+      "စက်ဘီးကို စက်ဘီး ရပ်နားရာနေရာမှာ ရပ်ရပါတယ်။ လမ်း ဒါမှမဟုတ် လူသွားလမ်းမှာ ရပ်ရင် လမ်းလျှောက်တဲ့သူကို အနှောင့်အယှက် ဖြစ်ပါတယ်။",
+      "साइकल साइकल पार्किङमा राख्नुहोस्। बाटो वा फुटपाथमा राख्दा पैदलयात्रीलाई बाधा हुन्छ।",
+      "Дугуйг дугуйн зогсоолд тавина. Зам эсвэл явган хүний замд тавивал явган хүнд саад болно."] }
+        ]
+      }
+    ]
+  }
 ];
-var LESSON_LANG_INDEX = { ja:0, vi:1, my:2, zh:3, en:4, ne:5, mn:6 };
 
 /* ---------- 保存（localStorage） ---------- */
 var STORAGE_KEY = "jlpt-quiz-v1";
@@ -903,9 +823,9 @@ function restoreFromState(state){
     return;
   }
   navDepth = 1;
-  if(id === "screen-lesson-category" && currentLessonCategory){
+  if(id === "screen-lesson-intro" && currentLesson){
     showScreen(id);
-  }else if(id === "screen-lesson" && currentLessonLevel){
+  }else if((id === "screen-lesson-quiz" || id === "screen-lesson-result") && lessonQuiz){
     showScreen(id);
   }else if(id === "screen-intro" && currentLevel){
     showScreen(id);
@@ -935,7 +855,7 @@ function setTab(name){
   el("panel-lesson").hidden = name !== "lesson";
   el("home-lead").innerHTML = name === "jlpt"
     ? "レベルを選んでください。14問のクイズです。<br>正解すると1ポイントもらえます。"
-    : "レッスンは読んで勉強します。<br>勉強したいものを選んでください。";
+    : "レッスンは問題に答えて勉強します。<br>勉強したいものを選んでください。";
 }
 
 /* ---------- ホーム ---------- */
@@ -1338,9 +1258,10 @@ function showResult(){
 }
 
 
-/* ---------- レッスン（カテゴリ形式） ---------- */
-var currentLessonLevel = null;
+/* ---------- レッスン（カテゴリ＋選択式） ---------- */
 var currentLessonCategory = null;
+var currentLesson = null;
+var lessonQuiz = null;
 function findLessonCategory(catId){
   for(var i=0;i<LESSON_CATEGORIES.length;i++){
     if(LESSON_CATEGORIES[i].id === catId) return LESSON_CATEGORIES[i];
@@ -1352,7 +1273,8 @@ function renderLessons(){
   var box = el("lesson-category-list");
   box.innerHTML = "";
   LESSON_CATEGORIES.forEach(function(cat){
-    var count = Object.keys(cat.lessons).length;
+    var qCount = 0;
+    cat.lessons.forEach(function(l){ qCount += l.questions.length; });
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "level-btn";
@@ -1364,90 +1286,176 @@ function renderLessons(){
     btn.querySelector(".cat-icon").textContent = cat.icon || "📖";
     btn.querySelector(".cat-name").textContent = cat.name;
     btn.querySelector(".level-best").textContent =
-      (cat.desc ? cat.desc + "。" : "") + "レッスン" + count + "つ";
-    btn.addEventListener("click", function(){ openLessonCategory(cat.id); });
+      (cat.desc ? cat.desc + "。" : "") + qCount + "問のクイズです";
+    btn.addEventListener("click", function(){ openLessonIntro(cat.id); });
     box.appendChild(btn);
   });
 }
-/* カテゴリ詳細：そのカテゴリのレッスン一覧（N5〜N1） */
-function openLessonCategory(catId){
+/* カテゴリを押すと、レッスンの説明画面を開く */
+function openLessonIntro(catId){
   var cat = findLessonCategory(catId);
-  if(!cat) return;
+  if(!cat || !cat.lessons.length) return;
   currentLessonCategory = cat.id;
-  el("lesson-category-title").textContent = (cat.icon ? cat.icon + " " : "") + cat.name;
-  var box = el("lesson-list");
-  box.innerHTML = "";
-  LEVELS.forEach(function(level){
-    var lesson = cat.lessons[level.id];
-    if(!lesson) return;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "level-btn lb-" + level.id;
-    btn.innerHTML =
-      '<span class="level-badge lv-' + level.id + '">' + level.id + '</span>' +
-      '<span class="level-main"><span class="level-desc"></span>' +
-      '<span class="level-best">読むだけです。ポイントは増えません</span></span>' +
-      '<span class="level-arrow" aria-hidden="true">›</span>';
-    btn.querySelector(".level-desc").textContent = lesson.title;
-    btn.addEventListener("click", function(){ openLesson(level.id); });
-    box.appendChild(btn);
-  });
-  navEnter("screen-lesson-category");
+  currentLesson = cat.lessons[0];
+  el("lesson-intro-icon").textContent = cat.icon || "📖";
+  el("lesson-intro-title").textContent = currentLesson.title;
+  el("lesson-intro-desc").textContent = currentLesson.desc;
+  el("lesson-intro-meta").textContent =
+    currentLesson.questions.length + "問です。答えは4つから選びます。正解すると1ポイントもらえます。";
+  navEnter("screen-lesson-intro");
 }
-/* レッスン本文からカテゴリ詳細へ戻る */
-function backToLessonCategory(){
-  if(currentLessonCategory && findLessonCategory(currentLessonCategory)){
-    openLessonCategory(currentLessonCategory);
-  }else{
-    goLessonList();
-  }
-}
-/* カテゴリ詳細からカテゴリ一覧（レッスンタブのトップ）へ戻る */
+/* カテゴリ一覧（レッスンタブのトップ）へ戻る */
 function goLessonList(){
+  lessonQuiz = null;
   goHome();
   setTab("lesson");
 }
-function openLesson(levelId){
-  var cat = findLessonCategory(currentLessonCategory) || LESSON_CATEGORIES[0];
-  var lesson = cat ? cat.lessons[levelId] : null;
-  if(!lesson) return;
-  currentLessonCategory = cat.id;
-  currentLessonLevel = levelId;
-  applyLevelColor(levelId);
-  var badge = el("lesson-badge");
-  badge.textContent = levelId;
-  badge.className = "intro-badge lv-" + levelId;
-  el("lesson-title").textContent = lesson.title;
-  var box = el("lesson-points");
+function startLessonQuiz(){
+  if(!currentLesson) return;
+  lessonQuiz = { index:0, score:0, streak:0, answers:[] };
+  var cat = findLessonCategory(currentLessonCategory);
+  el("lesson-quiz-name").textContent = (cat && cat.icon ? cat.icon + " " : "") + currentLesson.title;
+  navEnter("screen-lesson-quiz");
+  renderLessonQuestion();
+}
+function renderLessonQuestion(){
+  var questions = currentLesson.questions;
+  var q = questions[lessonQuiz.index];
+  el("lesson-quiz-count").textContent = (lessonQuiz.index + 1) + " / " + questions.length;
+  updateLessonStreak();
+  el("lesson-quiz-progress").setAttribute("aria-valuemax", questions.length);
+  el("lesson-quiz-progress").setAttribute("aria-valuenow", lessonQuiz.index);
+  el("lesson-quiz-progress-bar").style.width = (lessonQuiz.index / questions.length * 100) + "%";
+  el("lesson-quiz-question").textContent = q.q;
+  var box = el("lesson-quiz-options");
   box.innerHTML = "";
-  var idx = LESSON_LANG_INDEX[state.lang];
-  if(typeof idx !== "number") idx = 0;
-  lesson.points.forEach(function(point, i){
-    var item = document.createElement("div");
-    item.className = "lesson-point";
-    var ja = document.createElement("p");
-    ja.className = "lesson-ja";
-    ja.innerHTML = '<span class="lesson-num">' + (i + 1) + '</span>';
-    ja.appendChild(document.createTextNode(point[0]));
-    item.appendChild(ja);
-    if(state.lang !== "ja" && point[idx]){
-      var trans = document.createElement("p");
-      trans.className = "lesson-trans";
-      trans.textContent = point[idx];
-      item.appendChild(trans);
-    }
-    box.appendChild(item);
+  q.o.forEach(function(option, i){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-btn";
+    btn.innerHTML = '<span class="mark">' + (i+1) + '</span><span class="opt-text"></span>';
+    btn.querySelector(".opt-text").textContent = option;
+    btn.addEventListener("click", function(){ answerLesson(i); });
+    box.appendChild(btn);
   });
-  navEnter("screen-lesson");
+  el("lesson-quiz-feedback").className = "feedback";
+  el("lesson-quiz-next").hidden = true;
+}
+function updateLessonStreak(){
+  var s = el("lesson-quiz-streak");
+  if(lessonQuiz.streak >= 2){
+    s.textContent = "つづけて正解 " + lessonQuiz.streak + "回";
+    s.classList.add("show");
+  }else{
+    s.textContent = "";
+    s.classList.remove("show");
+  }
+}
+function answerLesson(chosen){
+  var questions = currentLesson.questions;
+  var q = questions[lessonQuiz.index];
+  var isCorrect = chosen === q.a;
+  lessonQuiz.answers.push({ q:q, chosen:chosen, correct:isCorrect });
+  if(isCorrect){
+    lessonQuiz.score += 1;
+    lessonQuiz.streak += 1;
+    /* ポイントだけJLPT側と共通にする。今月の勉強やベストスコアには入れない */
+    state.totalPoints += 1;
+    saveState();
+  }else{
+    lessonQuiz.streak = 0;
+  }
+  var buttons = el("lesson-quiz-options").children;
+  for(var i=0;i<buttons.length;i++){
+    buttons[i].disabled = true;
+    if(i === q.a){
+      buttons[i].classList.add("correct");
+      buttons[i].querySelector(".mark").textContent = "○";
+    }else if(i === chosen){
+      buttons[i].classList.add("wrong");
+      buttons[i].querySelector(".mark").textContent = "×";
+    }else{
+      buttons[i].classList.add("dim");
+    }
+  }
+  updateLessonStreak();
+  el("lesson-quiz-progress").setAttribute("aria-valuenow", lessonQuiz.index + 1);
+  el("lesson-quiz-progress-bar").style.width = ((lessonQuiz.index + 1) / questions.length * 100) + "%";
+  if(isCorrect) launchConfetti();
+  var fb = el("lesson-quiz-feedback");
+  fb.className = "feedback show " + (isCorrect ? "ok" : "ng");
+  el("lesson-feedback-verdict").textContent = isCorrect ? "正解です！" : "ちがいます";
+  el("lesson-feedback-point").textContent = isCorrect ? "+1ポイント" : "";
+  el("lesson-feedback-exp").textContent = q.e[EXP_INDEX[state.lang]];
+  var next = el("lesson-quiz-next");
+  next.textContent = lessonQuiz.index + 1 >= questions.length ? "結果を見る" : "次の問題へ";
+  next.hidden = false;
+  next.focus();
+}
+function showLessonResult(){
+  var total = currentLesson.questions.length;
+  var score = lessonQuiz.score;
+  el("lesson-result-award").textContent =
+    score === total ? "🏆" :
+    score >= Math.ceil(total * 0.8) ? "💮" :
+    score >= Math.ceil(total * 0.5) ? "⭐" : "🌱";
+  el("lesson-result-score-num").textContent = score;
+  el("lesson-result-of").textContent = " / " + total + " 問正解";
+  el("lesson-result-msg").textContent =
+    score === total ? "全部正解です。すばらしい！" :
+    score >= Math.ceil(total * 0.8) ? "よくできました！" :
+    score >= Math.ceil(total * 0.5) ? "いいですね。間違えた問題をもう一度見ましょう。" :
+    "間違えた問題を見て、もう一度やりましょう。";
+  el("lesson-result-meta").textContent =
+    currentLesson.title + "　もらったポイント：" + score + " pt　あなたのレベル：" +
+    currentTitle(state.totalPoints).now.name;
+  var box = el("lesson-review-list");
+  box.innerHTML = "";
+  var wrong = lessonQuiz.answers.filter(function(a){ return !a.correct; });
+  if(wrong.length === 0){
+    var p = document.createElement("p");
+    p.className = "all-correct";
+    p.textContent = "間違えた問題はありません。すばらしい！";
+    box.appendChild(p);
+  }else{
+    wrong.forEach(function(a){
+      var item = document.createElement("div");
+      item.className = "review-item";
+      item.innerHTML =
+        '<p class="review-q"><span class="rq-text"></span></p>' +
+        '<p class="review-line"><span class="tag tag-ng">あなたの答え：</span><span class="ra-chosen"></span></p>' +
+        '<p class="review-line"><span class="tag tag-ok">正解：</span><span class="ra-correct"></span></p>' +
+        '<p class="review-exp"></p>';
+      item.querySelector(".rq-text").textContent = a.q.q;
+      item.querySelector(".ra-chosen").textContent = a.q.o[a.chosen];
+      item.querySelector(".ra-correct").textContent = a.q.o[a.q.a];
+      item.querySelector(".review-exp").textContent = a.q.e[EXP_INDEX[state.lang]];
+      box.appendChild(item);
+    });
+  }
+  navEnter("screen-lesson-result");
 }
 
 /* ---------- イベント ---------- */
 el("intro-back").addEventListener("click", goHome);
 el("quiz-back").addEventListener("click", goHome);
 el("result-back").addEventListener("click", goHome);
-el("lesson-back").addEventListener("click", backToLessonCategory);
-el("lesson-home").addEventListener("click", goHome);
-el("lesson-category-back").addEventListener("click", goLessonList);
+el("lesson-intro-back").addEventListener("click", goLessonList);
+el("lesson-start").addEventListener("click", startLessonQuiz);
+el("lesson-quiz-back").addEventListener("click", goLessonList);
+el("lesson-quiz-next").addEventListener("click", function(){
+  if(!lessonQuiz || !currentLesson) return;
+  if(lessonQuiz.index + 1 >= currentLesson.questions.length){
+    showLessonResult();
+  }else{
+    lessonQuiz.index += 1;
+    renderLessonQuestion();
+    window.scrollTo(0,0);
+  }
+});
+el("lesson-result-back").addEventListener("click", goLessonList);
+el("lesson-result-retry").addEventListener("click", startLessonQuiz);
+el("lesson-result-list").addEventListener("click", goLessonList);
 el("tab-jlpt").addEventListener("click", function(){ setTab("jlpt"); });
 el("tab-lesson").addEventListener("click", function(){ setTab("lesson"); });
 el("intro-start").addEventListener("click", function(){ startQuiz("normal"); });
