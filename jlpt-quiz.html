@@ -2575,6 +2575,15 @@ var LESSON2_DATA=[{"id":"alphabet","title":"日本語アルファベット","lev
 .l2-chip{border:2px solid var(--line,#ddd);background:var(--card,#fff);border-radius:999px;padding:9px 14px;font-size:.95rem;font-weight:700;cursor:pointer;min-height:44px}
 .l2-chip[aria-pressed="true"]{background:var(--accent,#1479c9);color:#fff;border-color:var(--accent,#1479c9)}
 .l2-lesson{display:block;width:100%;text-align:left;border:2px solid var(--line,#e3e3e3);background:var(--card,#fff);border-radius:16px;padding:16px;margin:10px 0;cursor:pointer}
+.l2-search{display:flex;gap:8px;align-items:center;margin:12px 0}
+.l2-search label{font-weight:800;color:#234E78;white-space:nowrap}
+.l2-search input{flex:1;min-width:0;min-height:52px;border:2px solid #234E78;border-radius:14px;padding:10px 14px;font-size:1rem;background:#fff;color:#334155}
+.l2-search input:focus{outline:3px solid #F07832;outline-offset:1px}
+.l2-clear{min-height:52px;border:2px solid #F07832;background:#fff;color:#F07832;border-radius:14px;padding:8px 14px;font-size:.95rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.l2-cat-head{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:2px solid #234E78;background:#234E78;color:#fff;border-radius:16px;padding:14px 16px;margin:14px 0 4px;font-size:1.05rem;font-weight:800;cursor:pointer;min-height:56px}
+.l2-cat-head .l2-cat-count{font-size:.9rem;font-weight:700;background:#F07832;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.l2-cat-head .l2-cat-arrow{font-size:1.1rem;flex:none}
+.l2-result-note{font-weight:800;color:#234E78;margin:14px 0 4px}
 .l2-lesson:active{filter:brightness(.96)}
 
 .l2-alpha-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
@@ -2652,7 +2661,15 @@ function l2Speak(text){l2Stop();l2Speaking=true;l2SpeakOne(text,function(){l2Spe
 function l2SpeakAll(texts){l2Stop();l2Queue=texts.slice();l2Speaking=true;(function next(){if(!l2Queue.length){l2Speaking=false;return;}l2SpeakOne(l2Queue.shift(),function(){setTimeout(next,250);});})();}
 function l2Stop(){l2Queue=[];l2Speaking=false;try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
 /* 一覧 */
-var l2Filter={level:"all",cat:"all"};
+var l2Filter={level:"all",cat:"all",q:""};
+var l2OpenCats={};
+var l2SearchFocus=false;
+function l2LessonBtn(l){var pct=l2Pct(l);var p=l2State.progress[l.id];
+return '<button type="button" class="l2-lesson" data-l2open="'+l2Esc(l.id)+'"><span class="l2-badge">'+l2Esc(l.level)+'相当</span><span class="l2-badge">'+l2Esc(l.category)+'</span>'
++(pct===100?'<span class="l2-badge done">学習済み</span>':(pct>0?'<span class="l2-badge">勉強中 '+pct+'％</span>':'<span class="l2-badge">未学習</span>'))
++'<div class="l2-title">'+l2Esc(l.icon||"📘")+" "+l2Esc(l.title)+'</div><p class="l2-sub">'+l2Esc(l.desc||"")+'</p>'
++(p&&p.test?'<p class="l2-sub">確認テスト：'+p.test.score+" / "+p.test.total+"問 正解</p>":"")
++'<div class="l2-prog"><div style="width:'+pct+'%"></div></div></button>';}
 function l2RenderPanel(){
 var panel=document.getElementById("panel-lesson");if(!panel)return;
 var old=document.getElementById("l2-panel");if(old)old.remove();
@@ -2660,6 +2677,8 @@ var cats=["all"];l2AllLessons().forEach(function(l){if(cats.indexOf(l.category)<
 var levels=["all","N5","N4","N3","N2","N1"];
 var h='<div class="card" id="l2-panel"><h2>レッスン：会話・語彙・漢字・文法を学ぶ</h2>'
 +'<p class="lang-note" style="margin:0 0 8px">会話から順番に学んで、最後に確認テストをします。レベルは難しさの目安です。</p>'
++'<div class="l2-search"><label for="l2-search">🔍 探す</label><input type="search" id="l2-search" placeholder="例：ゴミ、花見、挨拶" value="'+l2Esc(l2Filter.q)+'" aria-label="レッスンをキーワードで探す">'
++(l2Filter.q?'<button type="button" class="l2-clear" id="l2-search-clear">消す</button>':"")+'</div>'
 +'<div class="l2-row" role="group" aria-label="レベルで選ぶ">'+levels.map(function(l){return '<button type="button" class="l2-chip" data-l2level="'+l+'" aria-pressed="'+(l2Filter.level===l)+'">'+(l==="all"?"全部":l)+'</button>';}).join("")+'</div>'
 +'<div class="l2-row" role="group" aria-label="カテゴリーで選ぶ">'+cats.map(function(c){return '<button type="button" class="l2-chip" data-l2cat="'+l2Esc(c)+'" aria-pressed="'+(l2Filter.cat===c)+'">'+(c==="all"?"全部のカテゴリー":l2Esc(c))+'</button>';}).join("")+'</div>'
 +'<div class="l2-row"><label>あなたの国の言葉 <select class="l2-select" id="l2-lang">'+LESSON2_LANGS.map(function(x){return '<option value="'+x[0]+'"'+(l2Lang()===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")+'</select></label>'
@@ -2668,19 +2687,36 @@ var h='<div class="card" id="l2-panel"><h2>レッスン：会話・語彙・漢�
 +'<button type="button" class="l2-chip" id="l2-t-furi" aria-pressed="'+l2State.showFuri+'">ふりがな</button>'
 +'<button type="button" class="l2-chip" id="l2-t-romaji" aria-pressed="'+l2State.showRomaji+'">ローマ字</button>'
 +'<button type="button" class="l2-chip" id="l2-t-tr" aria-pressed="'+l2State.showTr+'">あなたの国の言葉</button></div>';
-var list=l2AllLessons().filter(function(l){return (l2Filter.level==="all"||l.level===l2Filter.level)&&(l2Filter.cat==="all"||l.category===l2Filter.cat);});
-if(!list.length)h+='<p class="l2-sub">この条件のレッスンはまだありません。</p>';
-list.forEach(function(l){var pct=l2Pct(l);var p=l2State.progress[l.id];
-h+='<button type="button" class="l2-lesson" data-l2open="'+l2Esc(l.id)+'"><span class="l2-badge">'+l2Esc(l.level)+'相当</span><span class="l2-badge">'+l2Esc(l.category)+'</span>'
-+(pct===100?'<span class="l2-badge done">学習済み</span>':(pct>0?'<span class="l2-badge">勉強中 '+pct+'％</span>':'<span class="l2-badge">未学習</span>'))
-+'<div class="l2-title">'+l2Esc(l.icon||"📘")+" "+l2Esc(l.title)+'</div><p class="l2-sub">'+l2Esc(l.desc||"")+'</p>'
-+(p&&p.test?'<p class="l2-sub">確認テスト：'+p.test.score+" / "+p.test.total+"問 正解</p>":"")
-+'<div class="l2-prog"><div style="width:'+pct+'%"></div></div></button>';});
+var q=l2Filter.q.trim().toLowerCase();
+var list=l2AllLessons().filter(function(l){
+if(l2Filter.level!=="all"&&l.level!==l2Filter.level)return false;
+if(l2Filter.cat!=="all"&&l.category!==l2Filter.cat)return false;
+if(q){var hay=((l.title||"")+" "+(l.desc||"")+" "+(l.category||"")+" "+(l.level||"")).toLowerCase();if(hay.indexOf(q)<0)return false;}
+return true;});
+if(!list.length)h+='<p class="l2-sub">この条件のレッスンはまだありません。言葉を変えて探してください。</p>';
+else if(q){
+h+='<p class="l2-result-note">検索結果：'+list.length+'件</p>';
+list.forEach(function(l){h+=l2LessonBtn(l);});
+}else{
+cats.slice(1).forEach(function(c){
+var items=list.filter(function(l){return l.category===c;});
+if(!items.length)return;
+var open=!!l2OpenCats[c];
+h+='<button type="button" class="l2-cat-head" data-l2cathead="'+l2Esc(c)+'" aria-expanded="'+open+'"><span>'+l2Esc(c)+' <span class="l2-cat-count">'+items.length+'件</span></span><span class="l2-cat-arrow">'+(open?"▼":"▶")+'</span></button>';
+if(open)items.forEach(function(l){h+=l2LessonBtn(l);});
+});
+}
 h+='<p class="l2-small">記録はこのスマホ・パソコンの中（localStorage）に保存されます。他の端末とは同期しません。</p>'
 +'<button type="button" class="l2-chip" id="l2-admin-open">先生用：教材の追加・編集</button></div>';
 panel.insertAdjacentHTML("afterbegin",h);
 panel.querySelectorAll("[data-l2level]").forEach(function(b){b.onclick=function(){l2Filter.level=b.getAttribute("data-l2level");l2RenderPanel();};});
-panel.querySelectorAll("[data-l2cat]").forEach(function(b){b.onclick=function(){l2Filter.cat=b.getAttribute("data-l2cat");l2RenderPanel();};});
+panel.querySelectorAll("[data-l2cat]").forEach(function(b){b.onclick=function(){l2Filter.cat=b.getAttribute("data-l2cat");if(l2Filter.cat!=="all")l2OpenCats[l2Filter.cat]=true;l2RenderPanel();};});
+panel.querySelectorAll("[data-l2cathead]").forEach(function(b){b.onclick=function(){var c=b.getAttribute("data-l2cathead");l2OpenCats[c]=!l2OpenCats[c];l2RenderPanel();};});
+var searchInput=document.getElementById("l2-search");
+if(searchInput){searchInput.oninput=function(e){l2Filter.q=e.target.value;l2SearchFocus=true;l2RenderPanel();};
+if(l2SearchFocus){l2SearchFocus=false;searchInput.focus();var v=searchInput.value;try{searchInput.setSelectionRange(v.length,v.length);}catch(e){}}}
+var searchClear=document.getElementById("l2-search-clear");
+if(searchClear)searchClear.onclick=function(){l2Filter.q="";l2RenderPanel();var el=document.getElementById("l2-search");if(el)el.focus();};
 panel.querySelectorAll("[data-l2open]").forEach(function(b){b.onclick=function(){l2Open(b.getAttribute("data-l2open"));};});
 document.getElementById("l2-lang").onchange=function(e){l2State.lang=e.target.value;l2Save();l2RenderPanel();};
 document.getElementById("l2-speed").onchange=function(e){l2State.speed=parseFloat(e.target.value);l2Save();};
