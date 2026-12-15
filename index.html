@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="data:,">
-<title>JLPT練習クイズ</title>
+<meta name="description" content="にほんGO！（NIHON GO!）— 毎日ちょっと、日本語もっと。by GLOBAL LIFE">
+<meta name="theme-color" content="#234E78">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23234E78%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2730%27%20font-family%3D%27sans-serif%27%20font-size%3D%2724%27%20font-weight%3D%27800%27%20fill%3D%27%23FFFFFF%27%20text-anchor%3D%27middle%27%3E%E3%81%AB%3C%2Ftext%3E%3Ctext%20x%3D%2732%27%20y%3D%2754%27%20font-family%3D%27sans-serif%27%20font-size%3D%2719%27%20font-weight%3D%27800%27%20fill%3D%27%23F07832%27%20text-anchor%3D%27middle%27%3EGO%21%3C%2Ftext%3E%3C%2Fsvg%3E">
+<title>にほんGO！</title>
 <style>
   * { box-sizing: border-box; }
   :root{
-    --bg:#f2f7fb; --card:#ffffff; --ink:#17324a; --sub:#5b7488;
-    --blue:#1479c9; --blue-dark:#0d5fa3; --sky:#e3f1fb;
+    --bg:#F5F8FC; --card:#ffffff; --ink:#334155; --sub:#64748B;
+    --navy:#234E78; --orange:#F07832;
+    --blue:#234E78; --blue-dark:#1B3D5E; --sky:#E8EFF7;
     --green:#1d9e6c; --green-bg:#e2f6ec; --red:#d64545; --red-bg:#fdecec;
-    --amber:#e8930c; --amber-bg:#fff3df; --line:#d8e6f0;
+    --amber:#e8930c; --amber-bg:#fff3df; --line:#D9E4EF;
     --radius:18px;
   }
   html{ -webkit-text-size-adjust:100%; }
@@ -26,6 +29,25 @@
   .wrap{ max-width:640px; margin:0 auto; padding:20px 16px 40px; }
   .screen{ display:none; }
   .screen.active{ display:block; }
+
+
+  /* ブランド */
+  .brand{ text-align:center; padding:10px 0 20px; }
+  .brand-title{
+    margin:0; font-size:48px; line-height:1.15; font-weight:800; letter-spacing:.01em;
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","M PLUS Rounded 1c","Arial Rounded MT Bold","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",sans-serif;
+  }
+  .brand-title .brand-nihon{ color:#234E78; }
+  .brand-title .brand-go{ color:#F07832; }
+  .brand-sub{
+    margin:2px 0 0; font-size:16px; font-weight:800; color:#234E78; letter-spacing:.28em;
+    text-indent:.28em;
+  }
+  .brand-catch{ margin:8px 0 0; font-size:14px; color:#64748B; }
+  .brand-by{ margin:4px 0 0; font-size:11px; color:#94A3B8; letter-spacing:.14em; text-indent:.14em; }
+  @media (max-width:640px){
+    .brand-title{ font-size:36px; }
+  }
 
   /* ホーム */
   .lead{ font-size:1.05rem; color:var(--sub); margin:2px 0 18px; }
@@ -68,7 +90,7 @@
   .level-btn{ border-left-width:8px; }
   .lb-N5{ border-left-color:#2ea36b; } .lb-N4{ border-left-color:#1479c9; }
   .lb-N3{ border-left-color:#7b4fc9; } .lb-N2{ border-left-color:#e07b1f; } .lb-N1{ border-left-color:#d64545; }
-  :root{ --accent:#1479c9; --accent-bg:#e3f1fb; }
+  :root{ --accent:#F07832; --accent-bg:#FDEEE4; }
   .level-main{ flex:1 1 auto; min-width:0; }
   .level-desc{ display:block; font-size:.95rem; }
   .level-best{ display:block; font-size:.82rem; color:var(--sub); margin-top:2px; }
@@ -209,7 +231,7 @@
   .tab-btn{ min-height:54px; border:none; border-radius:999px; background:transparent;
     color:var(--sub); font-size:1.1rem; font-weight:800; }
   .tab-btn[aria-selected="true"]{ background:var(--blue); color:#fff;
-    box-shadow:0 2px 6px rgba(13,95,163,.25); }
+    box-shadow:0 2px 6px rgba(35,78,120,.28); }
 
   /* 読解・聴解・模擬試験 */
   .passage{ background:#fff; border:1px solid var(--line); border-radius:var(--radius);
@@ -261,7 +283,7 @@
   .study-tab-btn{ min-height:52px; border:none; border-radius:12px; background:transparent;
     color:var(--sub); font-size:1rem; font-weight:800; padding:6px 2px; }
   .study-tab-btn[aria-selected="true"]{ background:var(--accent); color:#fff;
-    box-shadow:0 2px 6px rgba(13,95,163,.25); }
+    box-shadow:0 2px 6px rgba(35,78,120,.28); }
   .conv-item{ display:flex; gap:10px; padding:14px 0; border-top:1px solid var(--line); }
   .conv-item:first-of-type{ border-top:none; padding-top:2px; }
   .conv-avatar{ flex:0 0 auto; width:44px; height:44px; border-radius:50%;
@@ -340,6 +362,12 @@
 
   <!-- ホーム -->
   <section id="screen-home" class="screen active" aria-label="ホーム">
+    <header class="brand">
+      <h1 class="brand-title"><span class="brand-nihon">にほん</span><span class="brand-go">GO！</span></h1>
+      <p class="brand-sub">NIHON GO!</p>
+      <p class="brand-catch">毎日ちょっと、日本語もっと。</p>
+      <p class="brand-by">by GLOBAL LIFE</p>
+    </header>
     <div class="tabs tabs-3" role="tablist" aria-label="切り替え">
       <button type="button" class="tab-btn" id="tab-jlpt" role="tab" aria-selected="true">クイズ（スキマ学習）</button>
       <button type="button" class="tab-btn" id="tab-exam" role="tab" aria-selected="false">JLPT実践（模擬試験）</button>
