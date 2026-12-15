@@ -251,6 +251,59 @@
   .lesson-level-btn:active{ filter:brightness(.9); }
 
 
+
+  /* タブ式レッスン（会話・語彙・漢字・文法・宿題） */
+  .study-head{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .study-title{ font-size:1.35rem; font-weight:800; margin:0; line-height:1.4; }
+  .study-desc{ color:var(--sub); font-size:.98rem; margin:0 0 14px; }
+  .study-tabs{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:16px;
+    background:#e8f1f8; border:1px solid var(--line); border-radius:16px; padding:6px; }
+  .study-tab-btn{ min-height:52px; border:none; border-radius:12px; background:transparent;
+    color:var(--sub); font-size:1rem; font-weight:800; padding:6px 2px; }
+  .study-tab-btn[aria-selected="true"]{ background:var(--accent); color:#fff;
+    box-shadow:0 2px 6px rgba(13,95,163,.25); }
+  .conv-item{ display:flex; gap:10px; padding:14px 0; border-top:1px solid var(--line); }
+  .conv-item:first-of-type{ border-top:none; padding-top:2px; }
+  .conv-avatar{ flex:0 0 auto; width:44px; height:44px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--sky); color:var(--blue-dark); font-weight:800; font-size:1.05rem; }
+  .conv-body{ flex:1 1 auto; min-width:0; }
+  .conv-name{ font-size:.82rem; font-weight:700; color:var(--sub); margin:0 0 2px; }
+  .conv-text{ font-size:1.08rem; font-weight:700; line-height:1.7; margin:0 0 4px; overflow-wrap:anywhere; }
+  .conv-romaji{ font-size:.9rem; color:var(--sub); margin:0 0 2px; overflow-wrap:anywhere; }
+  .conv-easy{ font-size:.95rem; color:var(--green); margin:0; overflow-wrap:anywhere; }
+  .conv-listen{ flex:0 0 auto; align-self:flex-start; min-height:48px; min-width:48px;
+    border:2px solid var(--line); border-radius:999px; background:#fff; color:var(--ink);
+    font-size:1.1rem; padding:8px 12px; }
+  .conv-listen:active{ background:var(--sky); }
+  .vocab-grid{ display:grid; gap:12px; }
+  .vocab-card{ border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .vocab-head{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .vocab-word{ font-size:1.3rem; font-weight:800; }
+  .vocab-read{ color:var(--sub); font-size:.95rem; }
+  .vocab-pos{ margin-left:auto; font-size:.8rem; font-weight:700; color:var(--accent);
+    background:var(--accent-bg); border-radius:999px; padding:2px 12px; }
+  .vocab-mean{ margin:6px 0 4px; font-size:1rem; }
+  .vocab-ex{ margin:0; color:var(--sub); font-size:.98rem; line-height:1.9; overflow-wrap:anywhere; }
+  .vocab-ex ruby rt{ font-size:.62em; color:var(--sub); }
+  .kanji-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .kanji-card{ border:1px solid var(--line); border-radius:14px; padding:16px 12px; text-align:center; }
+  .kanji-char{ font-size:3rem; font-weight:800; line-height:1.2; margin:0 0 8px; }
+  .kanji-line{ margin:0 0 2px; font-size:.95rem; }
+  .kanji-line .k-label{ color:var(--sub); font-weight:700; }
+  .grammar-card{ border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  .grammar-title{ font-size:1.15rem; font-weight:800; margin:0 0 10px; }
+  .grammar-form{ background:#fff8e1; border:1px solid #f2d492; border-radius:12px;
+    padding:12px 14px; margin-bottom:10px; }
+  .grammar-form .g-form{ font-size:1.1rem; font-weight:800; margin:0 0 4px; }
+  .grammar-form .g-mean{ margin:0; font-size:.98rem; }
+  .grammar-note-label{ font-weight:800; margin:10px 0 2px; }
+  .grammar-note{ margin:0; font-size:1rem; }
+  .grammar-ex{ border-left:4px solid var(--accent); padding:2px 0 2px 12px; margin:12px 0 0; }
+  .grammar-ex .g-ex{ font-weight:700; margin:0 0 2px; font-size:1.02rem; overflow-wrap:anywhere; }
+  .grammar-ex .g-easy{ color:var(--sub); margin:0; font-size:.95rem; overflow-wrap:anywhere; }
+  .study-note{ color:var(--sub); font-size:.92rem; margin:0 0 12px; }
+
   /* 本番模擬試験 */
   .tabs-3{ grid-template-columns:1fr 1fr 1fr; }
   .tabs-3 .tab-btn{ font-size:.98rem; padding:4px 2px; }
@@ -515,13 +568,55 @@
       <p class="intro-desc" id="lesson-intro-desc"></p>
       <p class="intro-meta" id="lesson-intro-meta"></p>
       <p class="intro-meta">問題は日本語です。答えの説明は、あなたの国の言葉で出ます。</p>
-      <div class="lesson-level-box">
+      <div class="lesson-level-box" id="lesson-level-box">
         <p class="lesson-level-label">日本語のレベルを選んでください</p>
         <p class="lesson-level-note">選んだレベルで、問題の日本語の難しさが変わります。</p>
         <div class="lesson-levels" id="lesson-level-list" role="group" aria-label="日本語のレベル"></div>
       </div>
       <button type="button" class="primary-btn" id="lesson-start">始める</button>
     </div>
+  </section>
+
+
+  <!-- タブ式レッスン（会話・語彙・漢字・文法・宿題） -->
+  <section id="screen-lesson-study" class="screen" aria-label="レッスン">
+    <button type="button" class="back-btn" id="lesson-study-back">← カテゴリ一覧へ戻る</button>
+    <div class="study-head">
+      <span class="quiz-level" id="lesson-study-badge">N3</span>
+      <h2 class="study-title" id="lesson-study-title"></h2>
+    </div>
+    <p class="study-desc" id="lesson-study-desc"></p>
+    <div class="study-tabs" role="tablist" aria-label="レッスンの切り替え">
+      <button type="button" class="study-tab-btn" id="study-tab-conv" role="tab" aria-selected="true">会話</button>
+      <button type="button" class="study-tab-btn" id="study-tab-vocab" role="tab" aria-selected="false">語彙</button>
+      <button type="button" class="study-tab-btn" id="study-tab-kanji" role="tab" aria-selected="false">漢字</button>
+      <button type="button" class="study-tab-btn" id="study-tab-grammar" role="tab" aria-selected="false">文法</button>
+      <button type="button" class="study-tab-btn" id="study-tab-homework" role="tab" aria-selected="false">宿題</button>
+    </div>
+    <div class="card" id="study-panel-conv">
+      <h2>会話</h2>
+      <p class="study-note">🔊のボタンを押すと、文が聞けます。緑の文は、やさしい日本語です。</p>
+      <p class="study-note" id="study-conv-note" hidden></p>
+      <div id="study-conv-list"></div>
+    </div>
+    <div class="card" id="study-panel-vocab" hidden>
+      <h2>語彙（ことば）</h2>
+      <div class="vocab-grid" id="study-vocab-list"></div>
+    </div>
+    <div class="card" id="study-panel-kanji" hidden>
+      <h2>漢字</h2>
+      <div class="kanji-grid" id="study-kanji-list"></div>
+    </div>
+    <div class="card" id="study-panel-grammar" hidden>
+      <h2>文法</h2>
+      <div id="study-grammar-list"></div>
+    </div>
+    <div class="card" id="study-panel-homework" hidden>
+      <h2>宿題</h2>
+      <p class="study-note" id="study-homework-note"></p>
+      <button type="button" class="primary-btn" id="study-homework-start" style="margin-top:0">宿題を始める</button>
+    </div>
+    <button type="button" class="secondary-btn" id="lesson-study-home">ホームへ戻る</button>
   </section>
 
   <!-- レッスンの問題（選択式） -->
@@ -879,7 +974,158 @@ var LESSON_CATEGORIES = [
         ]
       }
     ]
-  }
+  },
+  { id:"work-talk", icon:"💬", name:"仕事の会話",
+    desc:"仕事で使う会話を勉強します",
+    lessons:[
+      { id:"kakunin", type:"study", level:"N3", title:"分からないことを確認する",
+        desc:"仕事で分からないことがあったとき、相手に聞いて確かめる言い方を勉強します。",
+        conversation:[
+          { name:"佐藤", text:"アンさん、明日の訪問の予定表を見ましたか。",
+            romaji:"An-san, ashita no houmon no yoteihyou wo mimashita ka.",
+            easy:"アンさん、明日の仕事の表を見ましたか。" },
+          { name:"アン", text:"はい、見ました。でも、少し分からないところがあります。質問してもいいですか。",
+            romaji:"Hai, mimashita. Demo, sukoshi wakaranai tokoro ga arimasu. Shitsumon shite mo ii desu ka.",
+            easy:"はい、見ました。でも、分からないところがあります。聞いてもいいですか。" },
+          { name:"佐藤", text:"もちろんです。どこが分かりませんか。",
+            romaji:"Mochiron desu. Doko ga wakarimasen ka.",
+            easy:"いいですよ。どこが分かりませんか。" },
+          { name:"アン", text:"9時に田中さんの家へ行く、ということでしょうか。",
+            romaji:"Ku-ji ni Tanaka-san no ie e iku, to iu koto deshou ka.",
+            easy:"9時に田中さんの家へ行きますか。" },
+          { name:"佐藤", text:"そうです。9時に着くように、8時40分に事務所を出てください。",
+            romaji:"Sou desu. Ku-ji ni tsuku you ni, hachi-ji yonjuppun ni jimusho wo dete kudasai.",
+            easy:"そうです。8時40分に事務所を出てください。9時に着きます。" },
+          { name:"アン", text:"分かりました。持ち物は、記録の紙と体温計だけでいいですか。",
+            romaji:"Wakarimashita. Mochimono wa, kiroku no kami to taionkei dake de ii desu ka.",
+            easy:"分かりました。持って行く物は、記録の紙と体温計だけですか。" },
+          { name:"佐藤", text:"あと、使い捨ての手袋も持って行ってください。事務所の棚にあります。",
+            romaji:"Ato, tsukaisute no tebukuro mo motte itte kudasai. Jimusho no tana ni arimasu.",
+            easy:"手袋も持って行ってください。事務所の棚にあります。" },
+          { name:"アン", text:"手袋ですね。棚の場所は、入口の近くでしたっけ。",
+            romaji:"Tebukuro desu ne. Tana no basho wa, iriguchi no chikaku deshita kke.",
+            easy:"手袋ですね。棚は入口の近くですか。忘れました。" },
+          { name:"佐藤", text:"はい、入口の右側です。分からなかったら、また聞いてください。",
+            romaji:"Hai, iriguchi no migigawa desu. Wakaranakattara, mata kiite kudasai.",
+            easy:"はい、入口の右です。分からないときは、また聞いてください。" },
+          { name:"アン", text:"ありがとうございます。もう一つ確認してもいいですか。帰ったら、記録はどこに出しますか。",
+            romaji:"Arigatou gozaimasu. Mou hitotsu kakunin shite mo ii desu ka. Kaettara, kiroku wa doko ni dashimasu ka.",
+            easy:"ありがとうございます。もう一つ聞いてもいいですか。記録はどこに出しますか。" },
+          { name:"佐藤", text:"記録は、事務所の青い箱に入れてください。",
+            romaji:"Kiroku wa, jimusho no aoi hako ni irete kudasai.",
+            easy:"記録は、事務所の青い箱に入れてください。" },
+          { name:"アン", text:"青い箱ですね。間違えないように、メモに書きます。",
+            romaji:"Aoi hako desu ne. Machigaenai you ni, memo ni kakimasu.",
+            easy:"青い箱ですね。忘れないように、メモに書きます。" },
+          { name:"佐藤", text:"いいですね。分からないことをそのままにしないのは、大事なことです。",
+            romaji:"Ii desu ne. Wakaranai koto wo sono mama ni shinai no wa, daiji na koto desu.",
+            easy:"いいですね。分からないことは、聞くことが大事です。" },
+          { name:"アン", text:"はい。これからも、曖昧なときは確認します。",
+            romaji:"Hai. Korekara mo, aimai na toki wa kakunin shimasu.",
+            easy:"はい。はっきり分からないときは、聞きます。" },
+          { name:"佐藤", text:"その調子です。明日、気をつけて行ってください。",
+            romaji:"Sono choushi desu. Ashita, ki wo tsukete itte kudasai.",
+            easy:"いいですよ。明日、気をつけて行ってください。" },
+          { name:"アン", text:"ありがとうございます。よろしくお願いします。",
+            romaji:"Arigatou gozaimasu. Yoroshiku onegai shimasu.",
+            easy:"ありがとうございます。よろしくお願いします。" }
+        ],
+        vocab:[
+          { word:"確認", read:"かくにん", pos:"名詞", mean:"間違いがないか、調べてはっきりさせること。",
+            ex:"<ruby>出発<rt>しゅっぱつ</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>に、<ruby>持<rt>も</rt></ruby>ち<ruby>物<rt>もの</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>します。" },
+          { word:"確かめる", read:"たしかめる", pos:"動詞", mean:"本当かどうか、調べてはっきりさせる。",
+            ex:"<ruby>分<rt>わ</rt></ruby>からない<ruby>点<rt>てん</rt></ruby>は、<ruby>先輩<rt>せんぱい</rt></ruby>に<ruby>聞<rt>き</rt></ruby>いて<ruby>確<rt>たし</rt></ruby>かめます。" },
+          { word:"問い合わせる", read:"といあわせる", pos:"動詞", mean:"分からないことについて、質問して聞く。",
+            ex:"<ruby>詳<rt>くわ</rt></ruby>しいことは、<ruby>事務所<rt>じむしょ</rt></ruby>に<ruby>電話<rt>でんわ</rt></ruby>で<ruby>問<rt>と</rt></ruby>い<ruby>合<rt>あ</rt></ruby>わせます。" },
+          { word:"意味", read:"いみ", pos:"名詞", mean:"言葉や行動が表している内容。",
+            ex:"この<ruby>言葉<rt>ことば</rt></ruby>の<ruby>意味<rt>いみ</rt></ruby>を、<ruby>辞書<rt>じしょ</rt></ruby>で<ruby>調<rt>しら</rt></ruby>べます。" },
+          { word:"曖昧", read:"あいまい", pos:"形容詞", mean:"内容がはっきりしない様子。",
+            ex:"<ruby>曖昧<rt>あいまい</rt></ruby>な<ruby>返事<rt>へんじ</rt></ruby>では、<ruby>相手<rt>あいて</rt></ruby>が<ruby>困<rt>こま</rt></ruby>ります。" },
+          { word:"誤解", read:"ごかい", pos:"名詞", mean:"相手の言いたいことを、間違えて理解すること。",
+            ex:"<ruby>誤解<rt>ごかい</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐために、もう<ruby>一度<rt>いちど</rt></ruby><ruby>説明<rt>せつめい</rt></ruby>します。" },
+          { word:"返答", read:"へんとう", pos:"名詞", mean:"質問や問いかけに対して答えること。",
+            ex:"<ruby>質問<rt>しつもん</rt></ruby>への<ruby>返答<rt>へんとう</rt></ruby>は、<ruby>明日<rt>あした</rt></ruby>の<ruby>朝<rt>あさ</rt></ruby>までにします。" },
+          { word:"聞き返す", read:"ききかえす", pos:"動詞", mean:"よく聞き取れなかった部分を、もう一度聞く。",
+            ex:"<ruby>聞<rt>き</rt></ruby>き<ruby>取<rt>と</rt></ruby>れなかったときは、<ruby>遠慮<rt>えんりょ</rt></ruby>なく<ruby>聞<rt>き</rt></ruby>き<ruby>返<rt>かえ</rt></ruby>してください。" }
+        ],
+        kanji:[
+          { char:"確", on:"カク", kun:"たしかめる、たしか", mean:"間違いがないことを、はっきりさせること。" },
+          { char:"認", on:"ニン", kun:"みとめる", mean:"事実として認めたり、確かめたりすること。" },
+          { char:"問", on:"モン", kun:"とう、とい", mean:"分からないことを尋ねること。疑問のこと。" },
+          { char:"疑", on:"ギ", kun:"うたがう", mean:"本当かどうか、確かではないと思うこと。" },
+          { char:"解", on:"カイ、ゲ", kun:"とく、とける", mean:"物の意味や理由を、しっかりと理解すること。" },
+          { char:"説", on:"セツ", kun:"とく", mean:"物の意味や理由を、相手に分かるように話すこと。" }
+        ],
+        grammar:[
+          { title:"1．〜ということでしょうか",
+            form:"普通形 ＋ ということでしょうか",
+            mean:"相手の話を聞いて、「私の理解は合っていますか」と確かめるときに使います。",
+            note:"相手の話を聞いた後で、自分の理解が合っているか聞く場面で使います。丁寧な言い方です。",
+            examples:[
+              { ex:"9時に田中さんの家へ行く、ということでしょうか。",
+                easy:"やさしい言い方：9時に田中さんの家へ行きますか。" },
+              { ex:"会議は来週に変更になる、ということでしょうか。",
+                easy:"やさしい言い方：会議は来週になりますか。" }
+            ] },
+          { title:"2．〜でしたっけ",
+            form:"名詞・形容詞の過去形 ＋ っけ",
+            mean:"前に聞いたことを忘れて、もう一度確かめるときに使います。",
+            note:"「前に聞きましたが、忘れました」という気持ちを表します。目上の人には、少しくだけた言い方になるので注意します。",
+            examples:[
+              { ex:"棚の場所は、入口の近くでしたっけ。",
+                easy:"やさしい言い方：棚は入口の近くですか。忘れました。" },
+              { ex:"明日の集合は、8時半でしたっけ。",
+                easy:"やさしい言い方：明日の集合は8時半ですか。忘れました。" }
+            ] }
+        ],
+        questions:[
+          { q:"アン：明日は9時に着く（　）でしょうか。",
+            o:["というもの","ということ","というわけ","というはず"], a:1,
+            e:["相手の話を確かめるときは「〜ということでしょうか」と言います。",
+               "Khi xác nhận lại lời người khác, nói “〜ということでしょうか”.",
+               "确认对方的话时说“〜ということでしょうか”。",
+               "To confirm what someone said, say “〜ということでしょうか”.",
+               "တစ်ဖက်လူ ပြောတာကို အတည်ပြုတဲ့အခါ「〜ということでしょうか」လို့ ပြောပါတယ်။",
+               "अर्काको कुरा पुष्टि गर्दा「〜ということでしょうか」भनिन्छ।",
+               "Бусдын хэлснийг баталгаажуулахдаа 「〜ということでしょうか」 гэнэ."] },
+          { q:"アン：棚の場所は、入口の近く（　）。",
+            o:["でございました","であるまい","でしたっけ","でしかない"], a:2,
+            e:["前に聞いたことを忘れて確かめるときは「〜でしたっけ」と言います。",
+               "Khi quên điều đã nghe và muốn xác nhận lại, nói “〜でしたっけ”.",
+               "忘记之前听到的事、想再确认时说“〜でしたっけ”。",
+               "When you forgot something you heard and want to check, say “〜でしたっけ”.",
+               "အရင်က ကြားခဲ့တာကို မေ့ပြီး ပြန်အတည်ပြုချင်တဲ့အခါ「〜でしたっけ」လို့ ပြောပါတယ်။",
+               "पहिले सुनेको कुरा बिर्सेर फेरि पुष्टि गर्न चाहँदा「〜でしたっけ」भनिन्छ।",
+               "Өмнө сонссон зүйлээ мартаж дахин баталгаажуулахдаа 「〜でしたっけ」 гэнэ."] },
+          { q:"分からないときは、そのままにしないで（　）ことが大事です。",
+            o:["確認する","誤解する","曖昧にする","返答しない"], a:0,
+            e:["分からないときは、確認することが大事です。",
+               "Khi không hiểu, việc xác nhận lại là quan trọng.",
+               "不懂的时候，确认是很重要的。",
+               "When you don't understand, it is important to check.",
+               "နားမလည်တဲ့အခါ အတည်ပြုတာက အရေးကြီးပါတယ်။",
+               "नबुझ्दा पुष्टि गर्नु महत्त्वपूर्ण छ।",
+               "Ойлгохгүй үед баталгаажуулах нь чухал."] },
+          { q:"「曖昧」の意味はどれですか。",
+            o:["とても速い","とても大きい","安全な","はっきりしない"], a:3,
+            e:["「曖昧」は、はっきりしないという意味です。",
+               "“曖昧” có nghĩa là không rõ ràng.",
+               "“曖昧”是“不清楚”的意思。",
+               "“曖昧” means unclear / vague.",
+               "「曖昧」က ရှင်းရှင်းလင်းလင်း မဟုတ်ဘူးလို့ အဓိပ္ပာယ်ရပါတယ်။",
+               "「曖昧」को अर्थ स्पष्ट नभएको हो।",
+               "「曖昧」 нь тодорхой бус гэсэн утгатай."] },
+          { q:"上司の説明が聞き取れませんでした。何と言いますか。",
+            o:["分かりました。（分からないのに言う）","すみません、もう一度言っていただけますか。","どうでもいいです。","明日にします。"], a:1,
+            e:["聞き取れなかったときは、もう一度言ってもらうように頼みます。",
+               "Khi không nghe rõ, hãy nhờ nói lại một lần nữa.",
+               "没听清的时候，请对方再说一遍。",
+               "When you couldn't hear, ask the person to say it again.",
+               "မကြားရတဲ့အခါ နောက်တစ်ခေါက် ပြောပေးဖို့ တောင်းဆိုပါတယ်။",
+               "नसुनिँदा फेरि भनिदिन अनुरोध गरिन्छ।",
+               "Сонсоогүй үед дахин хэлэхийг хүснэ."] }
+        ] }
+    ] }
 ];
 
 /* ---------- 本番模擬試験データ（自作問題） ----------
@@ -970,7 +1216,9 @@ function restoreFromState(state){
     return;
   }
   navDepth = 1;
-  if(id === "screen-lesson-intro" && currentLesson){
+  if(id === "screen-lesson-study" && currentLesson){
+    showScreen(id);
+  }else if(id === "screen-lesson-intro" && currentLesson){
     showScreen(id);
   }else if((id === "screen-lesson-quiz" || id === "screen-lesson-result") && lessonQuiz){
     showScreen(id);
@@ -1431,8 +1679,10 @@ function renderLessons(){
       '<span class="level-arrow" aria-hidden="true">›</span>';
     btn.querySelector(".cat-icon").textContent = cat.icon || "📖";
     btn.querySelector(".cat-name").textContent = cat.name;
+    var hasStudy = cat.lessons.some(function(l){ return l.type === "study"; });
     btn.querySelector(".level-best").textContent =
-      (cat.desc ? cat.desc + "。" : "") + qCount + "問のクイズです";
+      (cat.desc ? cat.desc + "。" : "") +
+      (hasStudy ? "会話・語彙・漢字・文法・宿題があります" : qCount + "問のクイズです");
     btn.addEventListener("click", function(){ openLessonIntro(cat.id); });
     box.appendChild(btn);
   });
@@ -1471,21 +1721,28 @@ function openLessonIntro(catId){
   el("lesson-intro-icon").textContent = cat.icon || "📖";
   el("lesson-intro-title").textContent = currentLesson.title;
   el("lesson-intro-desc").textContent = currentLesson.desc;
-  el("lesson-intro-meta").textContent =
-    currentLesson.questions.length + "問です。答えは4つから選びます。正解すると1ポイントもらえます。";
+  var isStudy = currentLesson.type === "study";
+  el("lesson-intro-meta").textContent = isStudy
+    ? "会話・語彙・漢字・文法・宿題があります。宿題は" + currentLesson.questions.length + "問で、正解すると1ポイントもらえます。"
+    : currentLesson.questions.length + "問です。答えは4つから選びます。正解すると1ポイントもらえます。";
+  el("lesson-level-box").hidden = isStudy;
+  el("lesson-start").textContent = isStudy ? "レッスンを開く" : "始める";
   renderLessonLevelPicker();
-  applyLevelColor(state.lessonLevel);
+  applyLevelColor(isStudy ? (currentLesson.level || "N3") : state.lessonLevel);
   navEnter("screen-lesson-intro");
 }
 /* カテゴリ一覧（レッスンタブのトップ）へ戻る */
 function goLessonList(){
+  stopSpeech();
   lessonQuiz = null;
   goHome();
   setTab("lesson");
 }
 function startLessonQuiz(){
   if(!currentLesson) return;
-  lessonQuiz = { index:0, score:0, streak:0, answers:[], level:state.lessonLevel, answered:false, lockUntil:0 };
+  lessonQuiz = { index:0, score:0, streak:0, answers:[],
+    level:(currentLesson.type === "study" ? (currentLesson.level || "N3") : state.lessonLevel),
+    answered:false, lockUntil:0 };
   var cat = findLessonCategory(currentLessonCategory);
   applyLevelColor(lessonQuiz.level);
   var nameBadge = el("lesson-quiz-name");
@@ -1618,6 +1875,132 @@ function showLessonResult(){
   navEnter("screen-lesson-result");
 }
 
+
+
+/* ---------- タブ式レッスン（会話・語彙・漢字・文法・宿題） ---------- */
+var STUDY_TABS = ["conv", "vocab", "kanji", "grammar", "homework"];
+function setStudyTab(name){
+  STUDY_TABS.forEach(function(t){
+    el("study-tab-" + t).setAttribute("aria-selected", t === name ? "true" : "false");
+    el("study-panel-" + t).hidden = t !== name;
+  });
+  window.scrollTo(0, 0);
+}
+function openLessonStudy(){
+  if(!currentLesson || currentLesson.type !== "study") return;
+  var level = currentLesson.level || "N3";
+  applyLevelColor(level);
+  var badge = el("lesson-study-badge");
+  badge.className = "quiz-level lv-" + level;
+  badge.textContent = level;
+  el("lesson-study-title").textContent = currentLesson.title;
+  el("lesson-study-desc").textContent = currentLesson.desc || "";
+  renderStudyConversation();
+  renderStudyVocab();
+  renderStudyKanji();
+  renderStudyGrammar();
+  el("study-homework-note").textContent =
+    "宿題は" + currentLesson.questions.length + "問です。答えは4つから選びます。正解すると1ポイントもらえます。説明は、あなたの国の言葉で出ます。";
+  setStudyTab("conv");
+  navEnter("screen-lesson-study");
+}
+function renderStudyConversation(){
+  var box = el("study-conv-list");
+  box.innerHTML = "";
+  el("study-conv-note").hidden = true;
+  (currentLesson.conversation || []).forEach(function(line){
+    var item = document.createElement("div");
+    item.className = "conv-item";
+    item.innerHTML =
+      '<div class="conv-avatar" aria-hidden="true"></div>' +
+      '<div class="conv-body">' +
+        '<p class="conv-name"></p>' +
+        '<p class="conv-text"></p>' +
+        '<p class="conv-romaji"></p>' +
+        '<p class="conv-easy"></p>' +
+      '</div>' +
+      '<button type="button" class="conv-listen" aria-label="文を聞く">🔊</button>';
+    item.querySelector(".conv-avatar").textContent = (line.name || "").charAt(0);
+    item.querySelector(".conv-name").textContent = line.name || "";
+    item.querySelector(".conv-text").textContent = line.text || "";
+    item.querySelector(".conv-romaji").textContent = line.romaji || "";
+    item.querySelector(".conv-easy").textContent = line.easy || "";
+    item.querySelector(".conv-listen").addEventListener("click", function(){
+      if(!speakScript(line.text)){
+        var note = el("study-conv-note");
+        note.textContent = "このスマホでは音声が使えません。文を読んで勉強してください。";
+        note.hidden = false;
+      }
+    });
+    box.appendChild(item);
+  });
+}
+function renderStudyVocab(){
+  var box = el("study-vocab-list");
+  box.innerHTML = "";
+  (currentLesson.vocab || []).forEach(function(v){
+    var card = document.createElement("div");
+    card.className = "vocab-card";
+    card.innerHTML =
+      '<div class="vocab-head"><span class="vocab-word"></span>' +
+      '<span class="vocab-read"></span><span class="vocab-pos"></span></div>' +
+      '<p class="vocab-mean"></p><p class="vocab-ex"></p>';
+    card.querySelector(".vocab-word").textContent = v.word || "";
+    card.querySelector(".vocab-read").textContent = v.read || "";
+    card.querySelector(".vocab-pos").textContent = v.pos || "";
+    card.querySelector(".vocab-mean").textContent = v.mean || "";
+    /* 例文はふりがな（ruby）付きの自作データなので、そのまま表示する */
+    card.querySelector(".vocab-ex").innerHTML = "例：" + (v.ex || "");
+    box.appendChild(card);
+  });
+}
+function renderStudyKanji(){
+  var box = el("study-kanji-list");
+  box.innerHTML = "";
+  (currentLesson.kanji || []).forEach(function(k){
+    var card = document.createElement("div");
+    card.className = "kanji-card";
+    card.innerHTML =
+      '<p class="kanji-char"></p>' +
+      '<p class="kanji-line"><span class="k-label">音読み：</span><span class="k-on"></span></p>' +
+      '<p class="kanji-line"><span class="k-label">訓読み：</span><span class="k-kun"></span></p>' +
+      '<p class="kanji-line"><span class="k-label">意味：</span><span class="k-mean"></span></p>';
+    card.querySelector(".kanji-char").textContent = k.char || "";
+    card.querySelector(".k-on").textContent = k.on || "";
+    card.querySelector(".k-kun").textContent = k.kun || "";
+    card.querySelector(".k-mean").textContent = k.mean || "";
+    box.appendChild(card);
+  });
+}
+function renderStudyGrammar(){
+  var box = el("study-grammar-list");
+  box.innerHTML = "";
+  (currentLesson.grammar || []).forEach(function(g){
+    var card = document.createElement("div");
+    card.className = "grammar-card";
+    card.innerHTML =
+      '<p class="grammar-title"></p>' +
+      '<div class="grammar-form"><p class="g-form"></p><p class="g-mean"></p></div>' +
+      '<p class="grammar-note-label">使い方・注意点</p>' +
+      '<p class="grammar-note"></p>' +
+      '<p class="grammar-note-label">例文</p>' +
+      '<div class="g-examples"></div>';
+    card.querySelector(".grammar-title").textContent = g.title || "";
+    card.querySelector(".g-form").textContent = g.form || "";
+    card.querySelector(".g-mean").textContent = g.mean || "";
+    card.querySelector(".grammar-note").textContent = g.note || "";
+    var exBox = card.querySelector(".g-examples");
+    (g.examples || []).forEach(function(ex, i){
+      var item = document.createElement("div");
+      item.className = "grammar-ex";
+      item.innerHTML = '<p class="g-ex"></p><p class="g-easy"></p>';
+      item.querySelector(".g-ex").textContent = (i + 1) + "．" + (ex.ex || "");
+      item.querySelector(".g-easy").textContent = ex.easy || "";
+      exBox.appendChild(item);
+    });
+    box.appendChild(card);
+  });
+}
 
 /* ---------- 本番模擬試験 ---------- */
 /* 科目と試験時間は公式の構成に合わせる。問題数は目安で、本番より少なめ。 */
@@ -2026,7 +2409,16 @@ el("intro-back").addEventListener("click", goHome);
 el("quiz-back").addEventListener("click", goHome);
 el("result-back").addEventListener("click", goHome);
 el("lesson-intro-back").addEventListener("click", goLessonList);
-el("lesson-start").addEventListener("click", startLessonQuiz);
+el("lesson-start").addEventListener("click", function(){
+  if(currentLesson && currentLesson.type === "study") openLessonStudy();
+  else startLessonQuiz();
+});
+el("lesson-study-back").addEventListener("click", goLessonList);
+el("lesson-study-home").addEventListener("click", goHome);
+STUDY_TABS.forEach(function(t){
+  el("study-tab-" + t).addEventListener("click", function(){ setStudyTab(t); });
+});
+el("study-homework-start").addEventListener("click", startLessonQuiz);
 el("lesson-quiz-back").addEventListener("click", goLessonList);
 el("lesson-quiz-next").addEventListener("click", function(){
   if(!lessonQuiz || !currentLesson || !lessonQuiz.answered) return;
